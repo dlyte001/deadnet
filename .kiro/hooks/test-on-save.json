@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on source save",
+      "trigger": "PostFileSave",
+      "matcher": "packages/.*\\.tsx?$",
+      "action": {
+        "type": "command",
+        "command": "npm test -- --run"
+      }
+    }
+  ]
+}

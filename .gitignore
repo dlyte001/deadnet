@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/
+
+# Build artifacts
+dist/
+build/
+coverage/
+
+# Logs and OS files
+*.log
+.DS_Store
