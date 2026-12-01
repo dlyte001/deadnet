@@ -42,10 +42,7 @@ const streamIdSchema = z
     "malformed stream id",
   );
 
-const isoTimestampSchema = z
-  .string()
-  .datetime()
-  .max(40);
+const isoTimestampSchema = z.iso.datetime();
 
 const severitySchema = z.enum(SEVERITY_LEVELS);
 
