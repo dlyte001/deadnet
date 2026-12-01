@@ -13,47 +13,47 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 ### Phase 1: Project Initialization
 
 - [ ] 1. Project scaffold and repository foundation
-  - [ ] 1.1 Create npm workspace monorepo
+  - [x] 1.1 Create npm workspace monorepo
     - Root `package.json` with `workspaces: ["packages/*"]`, `engines.node >= 22`, `.nvmrc` (Node 22), `.gitignore`, run a single `npm install` to produce the root `package-lock.json`.
     - Verify: `npm ci` succeeds from a clean clone.
     - _Requirements: 19.7_
 
-  - [ ] 1.2 Configure TypeScript for all packages
+  - [x] 1.2 Configure TypeScript for all packages
     - Root `tsconfig.base.json` (strict mode, ES2022, moduleResolution bundler), per-package `tsconfig.json` extending it, project references between `shared` → `backend`/`frontend`.
     - Verify: `npm run typecheck` passes with empty workspace.
     - _Requirements: 19.7_
 
-  - [ ] 1.3 Create Shared package skeleton
+  - [x] 1.3 Create Shared package skeleton
     - `packages/shared/` with `src/` (types, schemas, pure logic placeholders), build script, exported entry index.
     - Verify: `npm run build -w @deadnet/shared` emits JS + d.ts.
     - _Requirements: 17.3_
 
-  - [ ] 1.4 Create Backend package skeleton
+  - [x] 1.4 Create Backend package skeleton
     - `packages/backend/` with `src/` (routes, socket, db, limiter directories as stubs), Express health server on `PORT` from env, `.env.example` (`HOST`, `PORT`, `DB_PATH`, `DEPLOYMENT_MODE`, optional `OLLAMA_URL`).
     - Verify: `npm run dev -w @deadnet/backend` starts and `GET /api/health` returns 200.
     - _Requirements: 15.1_
 
-  - [ ] 1.5 Create Frontend package skeleton
+  - [x] 1.5 Create Frontend package skeleton
     - `packages/frontend/` with Vite 5 + React 18 + TypeScript + Tailwind CSS, minimal App shell, dev proxy to backend port.
     - Verify: `npm run dev -w @deadnet/frontend` serves the shell.
     - _Requirements: 15.2_
 
-  - [ ] 1.6 Initialize Git and add MIT license
+  - [x] 1.6 Initialize Git and add MIT license
     - `git init`, initial commit of scaffold, `LICENSE` (MIT), ensure `package-lock.json` is tracked and `.env` ignored.
     - Verify: `git log` shows first commit containing LICENSE and lockfile.
     - _Requirements: 20.1, 20.5_
 
-  - [ ] 1.7 Create Kiro steering documents and testing hook
+  - [x] 1.7 Create Kiro steering documents and testing hook
     - `.kiro/steering/product.md`, `tech-stack.md`, `project-structure.md`; `.kiro/hooks/test-on-save` (PostFileSave/PostToolUse command running the affected package's Vitest suite); commit immediately.
     - Verify: steering files tracked in Git from the first commits, hook file valid JSON.
     - _Requirements: 20.4, 20.5, 21.1_
 
-  - [ ] 1.8 Add build and development scripts
+  - [x] 1.8 Add build and development scripts
     - Root scripts: `build`, `dev`, `test` (Vitest `--run`), `typecheck`, `start` (production backend). Vitest + fast-check installed as workspace dev dependencies.
     - Verify: `npm test -- --run` exits 0 on an empty suite.
     - _Requirements: 17.1, 17.4, 19.7_
 
-- [ ] 2. Checkpoint - Phase 1 complete
+- [x] 2. Checkpoint - Phase 1 complete
   - Ensure `npm ci && npm run build && npm test -- --run` all pass, ask the user if questions arise.
 
 ---
