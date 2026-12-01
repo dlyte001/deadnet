@@ -110,15 +110,15 @@ Implementation language: **TypeScript** (per the design document's explicit stac
   - [x] 5.2 Property test: Synchronization merge idempotence + no loss by sequence (Properties 2-3, validates Req 8.3, 8.4, 8.5, 18.4)
   - [x] 5.3 Property test: Cursor monotonicity and contiguity (Property 4, validates Req 4.2, 8.6)
   - [deferred->Phase 4 (browser outbox persistence)] 5.4 Property test: Outbox order preservation and durable removal (Property 5, validates Req 3.5, 7.6, 8.10)
-  - [deferred->Phase 3 (server-side ownership validation)] 5.5 Property test: Idempotent submission with ownership (Property 6, validates Req 8.8, 14.5)
-  - [deferred->Phase 3 (durable server acknowledgements)] 5.6 Property test: Acknowledgement durability and idempotent retry (Property 7, validates Req 3.7, 8.7)
+  - [x] 5.5 Property test: Idempotent submission with ownership (delivered in Phase 3: messaging.spec.ts duplicate/conflict/hijack tests)
+  - [x] 5.6 Property test: Acknowledgement durability and idempotent retry (delivered in Phase 3: acks-sync.spec.ts)
   - [x] 5.7 Property test: Routing validity, disconnection resilience, recomputation determinism (Properties 8-10, validates Req 10.2, 10.3, 10.4)
   - [deferred->Phase 8 (classifier)] 5.8 Property test: Classifier determinism, safe default, override precedence, SOS independence (Properties 11-13, validates Req 6.2, 11.1, 11.2, 11.6, 11.7)
   - [x] 5.9 Property test: Validation round trip and safe rendering (Property 14, validates Req 14.2, 14.3, 14.4)
   - [x] 5.10 Property test: Authorization filtering — `canAccessStream` predicate (Property 15, validates Req 5.1, 5.2, 8.3)
   - [x] 5.11 Property test: Rate limiting determinism and visible SOS rejection (Property 16, validates Req 14.6-14.9)
   - [x] 5.12 Property test: SOS ordering and exactly-once rendering (Property 17, validates Req 18.1, 18.2, 18.5, 18.6)
-  - [deferred->Phase 3 (atomic SQLite transactions)] 5.13 Property test: Atomic sequence integrity (Property 18, validates Req 3.1, 3.3, 8.1)
+  - [x] 5.13 Property test: Atomic sequence integrity (delivered in Phase 3: database.spec.ts contiguous-sequence + rollback tests)
   - All: fast-check, min 100 iterations, no network access, tagged `Feature: deadnet, Property {n}`.
   - Verify: `npm test -- --run` exits 0.
 
@@ -130,109 +130,109 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 ### Phase 3: Backend
 
 - [ ] 7. Backend foundation
-  - [ ] 7.1 Express + Socket.IO server with static serving and error envelope
+  - [x] 7.1 Express + Socket.IO server with static serving and error envelope
     - Single process: REST API, Socket.IO, production frontend static serving from one origin; uniform error envelope `{ error: { code, message } }`; env config (`HOST`, `PORT`, `DB_PATH`, `DEPLOYMENT_MODE`).
     - Verify: `npm run dev -w @deadnet/backend`; `GET /api/health` 200; unknown route returns envelope.
     - _Requirements: 15.1, 15.2, 3.9_
 
-  - [ ] 7.2 SQLite schema and initialization
+  - [x] 7.2 SQLite schema and initialization
     - better-sqlite3 (WAL): `devices`, `channels`, `memberships`, `messages` (UNIQUE `(stream_id, sequence_number)` + index), `delivery_records` (composite PK), `sos_broadcasts`, `stream_state` (PK `stream_id`); default `general` channel at startup; full restore on restart.
     - Verify: unit test creating the DB and asserting constraints; restart test reopens and finds state.
     - _Requirements: 4.1, 7.3, 7.4_
 
-  - [ ] 7.3 Atomic persistence transaction
+  - [x] 7.3 Atomic persistence transaction
     - One transaction: read/advance `stream_state`, insert message, insert delivery records; ack emitted only after commit; crash-injection test shows rollback leaves no partial state.
     - Verify: integration test with injected failure mid-transaction.
     - _Requirements: 3.1, 7.3, 8.1 (Property 18)_
 
-  - [ ] 7.4 Connection authentication middleware
+  - [x] 7.4 Connection authentication middleware
     - Socket.IO handshake validates `{ deviceId, token }` against SHA-256 `token_hash`; invalid/unknown token → `connect_error` `AUTH_INVALID`; token never logged or returned.
     - Verify: unit tests for valid/invalid/unknown tokens.
     - _Requirements: 2.5, 2.6, 2.7, 2.8, 14.10_
 
 - [ ] 8. Device registration and identity (P0)
-  - [ ] 8.1 Registration endpoint and token issuance
+  - [x] 8.1 Registration endpoint and token issuance
     - `POST /api/register`: validate username (1-32 chars, non-empty), issue 32-byte `crypto.randomBytes` token, store SHA-256 hash, return `{ deviceId, token }`; rate-limited 10/min/origin.
     - Verify: REST tests — valid registration, invalid usernames rejected, rate limit enforced.
     - _Requirements: 2.1, 2.2, 2.3, 2.10, 14.6_
 
-  - [ ] 8.2 Authenticated reconnection
+  - [x] 8.2 Authenticated reconnection
     - Validate stored device record and token hash on reconnect; resume identity; three consecutive failures handled client-side (reset offer, task 17.2).
     - Verify: socket tests — valid reconnect resumes identity, wrong token rejected.
     - _Requirements: 2.5, 2.6, 2.7, 2.8_
 
-  - [ ] 8.3 Username change endpoint
+  - [x] 8.3 Username change endpoint
     - `POST /api/username`: token-verified, no new deviceId/token, validation of new name.
     - Verify: REST test with valid and invalid tokens.
     - _Requirements: 2.9, 5.4_
 
 - [ ] 9. Channels (P0)
-  - [ ] 9.1 Channel endpoints and membership
+  - [x] 9.1 Channel endpoints and membership
     - `GET/POST /api/channels` (non-empty, unique, ≤ 64 chars), `channel:join`/`channel:leave`, memberships idempotent, `channel:created` broadcast; non-members rejected from channel messages with descriptive error.
     - Verify: REST + socket tests for creation, duplicate name, membership enforcement.
     - _Requirements: 4.1, 4.3, 4.5_
 
-  - [ ] 9.2 History baseline and watermark
+  - [x] 9.2 History baseline and watermark
     - `GET /api/channels/:id/history?after=&limit=`: bounded recent window ordered by sequence plus current server watermark; client sets cursor to contiguous max, or 0 → full sync.
     - Verify: unit tests with seeded sequences including gaps.
     - _Requirements: 4.2_
 
 - [ ] 10. Messaging pipeline (P0)
-  - [ ] 10.1 `message:submit` handling and broadcast
+  - [x] 10.1 `message:submit` handling and broadcast
     - Validate schema, rate limit, atomic transaction (Req 3.1), broadcast to channel/DM recipients best-effort after commit, ack `{ status: 'sent', sequence }` within 500 ms test conditions, delivery records created per intended recipient.
     - Verify: integration test with two connected sockets, 1 KB payload.
     - _Requirements: 3.1, 3.2, 3.7, 3.9, 3.10_
 
-  - [ ] 10.2 Idempotent submission with ownership
+  - [x] 10.2 Idempotent submission with ownership
     - Known `messageId`: same sender + identical payload → original ack, no rebroadcast; different sender or conflicting payload → `ID_CONFLICT`.
     - Verify: tests for all three branches, repeated submissions.
     - _Requirements: 8.8, 8.13, 14.5_
 
-  - [ ] 10.3 Direct messaging and authorization
+  - [x] 10.3 Direct messaging and authorization
     - DM routing only to sender + target; store for offline target; `GET /api/dms` returns only conversations where requester is sender or target; third-party requests rejected.
     - Verify: authorization tests with three devices.
     - _Requirements: 3.2, 5.1, 5.2, 5.3_
 
 - [ ] 11. SOS broadcasts (P0)
-  - [ ] 11.1 `sos:submit` persistence and distribution
+  - [x] 11.1 `sos:submit` persistence and distribution
     - `SosSubmissionSchema` validation (invalid severity rejected with descriptive error), atomic transaction on `sos:global`, distribution to all connected devices within 500 ms test conditions, `manual_override` never downgraded.
     - Verify: socket tests — valid SOS delivered, invalid severity rejected, override preserved.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.8_
 
-  - [ ] 11.2 Human SOS acknowledgement
+  - [x] 11.2 Human SOS acknowledgement
     - `sos:acknowledge` recorded per device; unacknowledged counts derivable for `critical`/`life-threatening`.
     - Verify: socket test — ack reduces count, repeat ack idempotent.
     - _Requirements: 6.6, 6.7_
 
 - [ ] 12. Acknowledgements and synchronization (P0)
-  - [ ] 12.1 Durable recipient acknowledgements
+  - [x] 12.1 Durable recipient acknowledgements
     - `ack:received` → transactional update of `delivery_records.acknowledged_at` (composite PK idempotent); `message:status` `delivered` to sender only after durable record.
     - Verify: repeat-ack test asserts single durable write and delivered reported once.
     - _Requirements: 3.7, 8.7_
 
-  - [ ] 12.2 Scoped synchronization with watermark
+  - [x] 12.2 Scoped synchronization with watermark
     - `sync:request` returns messages with `cursor < sequence ≤ watermark` captured at request start, only for authorized streams (membership, DM participation, `sos:global`); DM/channel leak test with third-party device.
     - Verify: integration tests — gap recovery, watermark bounding, unauthorized stream exclusion.
     - _Requirements: 8.3, 8.12, 5.1, 5.2, 18.4_
 
 - [ ] 13. Rate limiting and presence (P0)
-  - [ ] 13.1 Rate limiter wiring
+  - [x] 13.1 Rate limiter wiring
     - `applyRateLimit` integrated for registration (10/min/origin), messaging (60/min/device), SOS (10/min/device); `ratelimit:rejected { reason }` emitted; SOS rejections explicit and user-visible.
     - Verify: tests driving 61 messages and 11 SOS in a minute.
     - _Requirements: 14.6, 14.7, 14.8, 14.9_
 
-  - [ ] 13.2 Multi-socket presence and topology events
+  - [x] 13.2 Multi-socket presence and topology events
     - In-memory `deviceId → Set<socketId>`; `device:connected` on empty→non-empty, `device:disconnected` only on last socket close.
     - Verify: test opening two sockets for one device, closing one — no disconnect event.
     - _Requirements: 2.11, 9.2_
 
-- [ ] 14. Backend integration test suite
-  - [ ]* 14.1 Supplementary backend edge-case tests
+- [x] 14. Backend integration test suite
+  - [x]* 14.1 Supplementary backend edge-case tests
     - Additional validation, error-envelope, and restart-restore edge cases beyond the per-task tests above.
     - Verify: `npm test -- --run`.
     - _Requirements: 7.4, 14.3, 17.2_
 
-- [ ] 15. Checkpoint - Backend complete
+- [x] 15. Checkpoint - Backend complete
   - Ensure all backend unit and integration tests pass, ask the user if questions arise.
 
 ---
