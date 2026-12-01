@@ -61,67 +61,68 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 ### Phase 2: Shared Core
 
 - [ ] 3. Shared types, constants, and validation schemas
-  - [ ] 3.1 Define core types and constants
+  - [x] 3.1 Define core types and constants
     - Severity Levels (`info|warning|critical|life-threatening` + `unknown`), Message Status (`queued|sent|delivered|failed|simulated`), Device, Message, Channel, DeliveryRecord, StreamId types, palette constants.
     - Acceptance: types compile and are exported from package index.
     - Verify: `npm run typecheck`.
     - _Requirements: 1.1, 3.3, 6.1, 11.1_
 
-  - [ ] 3.2 Implement Zod validation schemas
+  - [x] 3.2 Implement Zod validation schemas
     - `MessageSubmissionSchema` (content 1-2000 chars, payload ≤ 4 KB), `SosSubmissionSchema` (severity enum, content, manual-override fields, required clientTimestamp), registration, username-change, sync-request, ack schemas.
     - Acceptance: schema rejects invalid severity, empty content, > 2000 chars; accepts valid messages.
     - Verify: unit tests `npx vitest --run packages/shared/src/schemas`.
     - _Requirements: 6.1, 6.8, 14.1, 14.2, 14.3_
 
-  - [ ] 3.3 Implement canonical stream identifiers
+  - [x] 3.3 Implement canonical stream identifiers
     - `streamIdFor(kind, participants)` producing `channel:{id}`, `dm:{sortedA}:{sortedB}` (lexicographically sorted), `sos:global`.
     - Acceptance: both DM participants derive the identical key for any input order.
     - Verify: unit tests with sorted/unsorted device-ID pairs.
     - _Requirements: 3.1, 4.2, 18.1_
 
 - [ ] 4. Shared pure logic
-  - [ ] 4.1 Implement `dedupeMessages`
+  - [x] 4.1 Implement `dedupeMessages`
     - Pure dedup by Message Identifier, retaining an input instance, used by broker and client.
     - _Requirements: 8.4, 8.5, 18.5_
 
-  - [ ] 4.2 Implement `advanceCursor`
+  - [x] 4.2 Implement `advanceCursor`
     - Contiguous-cursor computation: largest `n` such that 1..n all received; never decreases; handles new-join baselines.
     - _Requirements: 4.2, 8.6_
 
-  - [ ] 4.3 Implement `mergeSyncBatch` and live-merge buffer logic
+  - [x] 4.3 Implement `mergeSyncBatch` and live-merge buffer logic
     - Idempotent merge of history + batch + buffered live messages keyed by sequence.
     - _Requirements: 8.4, 8.11_
 
-  - [ ] 4.4 Implement `computeRoute` (BFS)
+  - [x] 4.4 Implement `computeRoute` (BFS)
     - Shortest path on the simulation graph: valid path, no repeated nodes, `null` when disconnected.
     - _Requirements: 10.3, 10.4_
 
-  - [ ] 4.5 Implement `applyRateLimit`
+  - [x] 4.5 Implement `applyRateLimit`
     - Sliding-window limiter (messaging 60/min/device, SOS 10/min/device, registration 10/min/origin), pure state transition.
     - _Requirements: 14.6, 14.7, 14.8_
 
-  - [ ] 4.6 Implement `classifyReport` (Deterministic Classifier) and `orderSosBySequence`
+  - [~] 4.6 `orderSosBySequence` DONE; `classifyReport` deferred to Phase 8 (Task 30)
+    - _Status: `orderSosBySequence` implemented and property-tested in 5.12; deterministic classifier deferred to Phase 8._
     - Rule-based severity/category classification with `unknown` + human-review flag fallback; SOS ordering helper.
     - _Requirements: 11.1, 11.2, 11.7, 18.2_
 
 - [ ] 5. Property-based tests for Shared core (P0 — Requirement 17.1 is MVP-critical, so these are mandatory)
-  - [ ] 5.1 Property test: Deduplication (Property 1, validates Req 8.4, 8.5, 8.8, 14.5, 18.5)
-  - [ ] 5.2 Property test: Synchronization merge idempotence + no loss by sequence (Properties 2-3, validates Req 8.3, 8.4, 8.5, 18.4)
-  - [ ] 5.3 Property test: Cursor monotonicity and contiguity (Property 4, validates Req 4.2, 8.6)
-  - [ ] 5.4 Property test: Outbox order preservation and durable removal (Property 5, validates Req 3.5, 7.6, 8.10)
-  - [ ] 5.5 Property test: Idempotent submission with ownership (Property 6, validates Req 8.8, 14.5)
-  - [ ] 5.6 Property test: Acknowledgement durability and idempotent retry (Property 7, validates Req 3.7, 8.7)
-  - [ ] 5.7 Property test: Routing validity, disconnection resilience, recomputation determinism (Properties 8-10, validates Req 10.2, 10.3, 10.4)
-  - [ ] 5.8 Property test: Classifier determinism, safe default, override precedence, SOS independence (Properties 11-13, validates Req 6.2, 11.1, 11.2, 11.6, 11.7)
-  - [ ] 5.9 Property test: Validation round trip and safe rendering (Property 14, validates Req 14.2, 14.3, 14.4)
-  - [ ] 5.10 Property test: Authorization filtering — `canAccessStream` predicate (Property 15, validates Req 5.1, 5.2, 8.3)
-  - [ ] 5.11 Property test: Rate limiting determinism and visible SOS rejection (Property 16, validates Req 14.6-14.9)
-  - [ ] 5.12 Property test: SOS ordering and exactly-once rendering (Property 17, validates Req 18.1, 18.2, 18.5, 18.6)
-  - [ ] 5.13 Property test: Atomic sequence integrity (Property 18, validates Req 3.1, 3.3, 8.1)
+  - [x] 5.1 Property test: Deduplication (Property 1, validates Req 8.4, 8.5, 8.8, 14.5, 18.5)
+  - [x] 5.2 Property test: Synchronization merge idempotence + no loss by sequence (Properties 2-3, validates Req 8.3, 8.4, 8.5, 18.4)
+  - [x] 5.3 Property test: Cursor monotonicity and contiguity (Property 4, validates Req 4.2, 8.6)
+  - [deferred->Phase 4 (browser outbox persistence)] 5.4 Property test: Outbox order preservation and durable removal (Property 5, validates Req 3.5, 7.6, 8.10)
+  - [deferred->Phase 3 (server-side ownership validation)] 5.5 Property test: Idempotent submission with ownership (Property 6, validates Req 8.8, 14.5)
+  - [deferred->Phase 3 (durable server acknowledgements)] 5.6 Property test: Acknowledgement durability and idempotent retry (Property 7, validates Req 3.7, 8.7)
+  - [x] 5.7 Property test: Routing validity, disconnection resilience, recomputation determinism (Properties 8-10, validates Req 10.2, 10.3, 10.4)
+  - [deferred->Phase 8 (classifier)] 5.8 Property test: Classifier determinism, safe default, override precedence, SOS independence (Properties 11-13, validates Req 6.2, 11.1, 11.2, 11.6, 11.7)
+  - [x] 5.9 Property test: Validation round trip and safe rendering (Property 14, validates Req 14.2, 14.3, 14.4)
+  - [x] 5.10 Property test: Authorization filtering — `canAccessStream` predicate (Property 15, validates Req 5.1, 5.2, 8.3)
+  - [x] 5.11 Property test: Rate limiting determinism and visible SOS rejection (Property 16, validates Req 14.6-14.9)
+  - [x] 5.12 Property test: SOS ordering and exactly-once rendering (Property 17, validates Req 18.1, 18.2, 18.5, 18.6)
+  - [deferred->Phase 3 (atomic SQLite transactions)] 5.13 Property test: Atomic sequence integrity (Property 18, validates Req 3.1, 3.3, 8.1)
   - All: fast-check, min 100 iterations, no network access, tagged `Feature: deadnet, Property {n}`.
   - Verify: `npm test -- --run` exits 0.
 
-- [ ] 6. Checkpoint - Shared core complete
+- [x] 6. Checkpoint - Shared core complete
   - Ensure all Shared property and unit tests pass, ask the user if questions arise.
 
 ---

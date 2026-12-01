@@ -1,6 +1,13 @@
+/** Shared package smoke tests (Phase 1 suite, updated for Phase 2 API). */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { APP_NAME, APP_TAGLINE, PALETTE, isMessageStatus, type MessageStatus } from "../index.js";
+import {
+  APP_NAME,
+  APP_TAGLINE,
+  MESSAGE_STATUSES,
+  PALETTE,
+  SEVERITY_LEVELS,
+} from "../index.js";
 
 describe("shared package smoke tests", () => {
   it("exposes the app identity", () => {
@@ -20,34 +27,31 @@ describe("shared package smoke tests", () => {
     });
   });
 
-  const statuses: MessageStatus[] = [
-    "queued",
-    "sent",
-    "delivered",
-    "failed",
-    "simulated",
-  ];
-
-  it("recognises every valid message status", () => {
-    for (const status of statuses) {
-      expect(isMessageStatus(status)).toBe(true);
-    }
+  it("keeps unknown separate from valid severity levels", () => {
+    expect(SEVERITY_LEVELS).toEqual([
+      "info",
+      "warning",
+      "critical",
+      "life-threatening",
+    ]);
+    expect(SEVERITY_LEVELS).not.toContain("unknown");
   });
 
-  it("rejects arbitrary strings as message statuses", () => {
-    fc.assert(
-      fc.property(fc.string().filter((s) => !statuses.includes(s as MessageStatus)), (s) => {
-        expect(isMessageStatus(s)).toBe(false);
-      }),
-      { numRuns: 200 },
+  it("message statuses include the full lifecycle", () => {
+    expect([...MESSAGE_STATUSES].sort()).toEqual(
+      ["delivered", "failed", "queued", "sent", "simulated"].sort(),
     );
   });
 
   it("palette hex values match the format #RRGGBB", () => {
     fc.assert(
-      fc.property(fc.constantFrom(...Object.values(PALETTE)), (hex) => {
-        expect(hex).toMatch(/^#[0-9A-F]{6}$/);
-      }),
+      fc.property(
+        fc.constantFrom(...(Object.values(PALETTE) as string[])),
+        (hex) => {
+          expect(hex).toMatch(/^#[0-9A-F]{6}$/);
+        },
+      ),
+      { numRuns: 100 },
     );
   });
 });
