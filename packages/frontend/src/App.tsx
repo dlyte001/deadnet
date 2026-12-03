@@ -7,7 +7,9 @@ import { Overview } from "./pages/Overview.js";
 import { Messages } from "./pages/Messages.js";
 import { SosCentre } from "./pages/SosCentre.js";
 import { Settings } from "./pages/Settings.js";
-import { NetworkMapPlaceholder, EmergencyIntelligencePlaceholder, SurvivalSimulatorPlaceholder } from "./pages/Placeholders.js";
+import { NetworkMap } from "./pages/NetworkMap.js";
+import { SurvivalSimulator } from "./pages/SurvivalSimulator.js";
+import { EmergencyIntelligencePlaceholder } from "./pages/Placeholders.js";
 
 function currentPage(): PageId {
   const id = window.location.hash.slice(1);
@@ -24,7 +26,7 @@ export function Application() {
   }, []);
   if (phase === "booting") return <main className="min-h-screen bg-base p-8 text-slate-200">Loading local records… <PrototypeLabel /></main>;
   if ((!identity || phase === "auth-failed") && page !== "settings") return <><RegisterScreen /><a className="fixed bottom-4 right-4 text-primary" href="#settings">Backend settings</a></>;
-  const views = { overview: <Overview />, messages: <Messages />, sos: <SosCentre />, settings: <Settings />, "network-map": <NetworkMapPlaceholder />, intelligence: <EmergencyIntelligencePlaceholder />, simulator: <SurvivalSimulatorPlaceholder /> };
+  const views = { overview: <Overview />, messages: <Messages />, sos: <SosCentre />, settings: <Settings />, "network-map": <NetworkMap />, intelligence: <EmergencyIntelligencePlaceholder />, simulator: <SurvivalSimulator /> };
   return <AppShell page={page} onNavigate={(id) => { window.location.hash = id; setPage(id); }}>
     {error && <ErrorState message={error} />}
     {views[page]}

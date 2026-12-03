@@ -18,3 +18,25 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* React Flow remains local; real infrastructure and virtual graphs use distinct cues. */
+.network-canvas { height: 520px; min-width: 0; }
+.network-canvas .react-flow { --xy-background-color: #0b0f14; --xy-controls-button-background-color: #151c26; --xy-controls-button-background-color-hover: #263243; --xy-controls-button-color: #cbd5e1; --xy-controls-button-border-color: #334155; --xy-edge-label-background-color: #0b0f14; }
+.network-canvas .react-flow__attribution { background: #151c26; color: #94a3b8; font-size: 9px; }
+.network-canvas .react-flow__controls { border: 1px solid #334155; border-radius: 4px; overflow: hidden; box-shadow: none; }
+.network-canvas .react-flow__controls button { width: 34px; height: 34px; }
+.network-node { width: 210px; padding: 14px; border: 1px solid #334155; border-radius: 7px; background: #151c26; color: #cbd5e1; box-shadow: 0 6px 20px #0004; }
+.real-node.node-online { border-color: #22c55e88; }
+.real-node.node-online svg { color: #22c55e; }
+.simulation-node { border-style: dashed; border-color: #ff784988; }
+.simulation-node svg { color: #ff7849; }
+.node-offline { border-color: #ef444488; opacity: 0.75; }
+.node-selected { outline: 2px solid #ff7849; outline-offset: 3px; }
+.node-transmitting { box-shadow: 0 0 0 5px #ff784933, 0 0 22px #ff784940; }
+.network-canvas .react-flow__handle { width: 9px; height: 9px; border: 2px solid #151c26; background: #ff7849; }
+.real-canvas .react-flow__handle { background: #22c55e; }
+.network-select { width: 100%; min-width: 0; border: 1px solid #334155; border-radius: 4px; background: #0b0f14; color: #cbd5e1; padding: 8px; font-size: 12px; }
+.network-select:focus { outline: 1px solid #ff7849; }
+.network-select:disabled { opacity: 0.5; }
+@media (max-width: 768px) { .network-canvas { height: 390px; } }
+@media (prefers-reduced-motion: reduce) { .simulated-packet { display: none; } }

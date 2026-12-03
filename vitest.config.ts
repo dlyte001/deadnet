@@ -8,6 +8,7 @@ export default defineConfig({
       "packages/*/src/**/*.spec.ts",
     ],
     environment: "node",
+    setupFiles: ["packages/frontend/src/__tests__/browser-api.setup.ts"],
     reporters: "default",
   },
 });

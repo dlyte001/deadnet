@@ -32,9 +32,9 @@ export const PAGES: Array<{ id: PageId; label: string; icon: typeof Activity; ph
   { id: "overview", label: "Overview", icon: Activity },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "sos", label: "SOS Centre", icon: HeartPulse },
-  { id: "network-map", label: "Network Map", icon: MapIcon, phase: "Phase 5" },
+  { id: "network-map", label: "Network Map", icon: MapIcon },
   { id: "intelligence", label: "Emergency Intelligence", icon: Brain, phase: "Phase 8" },
-  { id: "simulator", label: "Survival Simulator", icon: Radiation, phase: "Phase 5" },
+  { id: "simulator", label: "Survival Simulator", icon: Radiation },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
 

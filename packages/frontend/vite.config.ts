@@ -21,5 +21,12 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (["/@xyflow/", "/d3-", "/zustand/", "/classcat/"].some((part) => id.includes(part))) return "network-graph";
+        },
+      },
+    },
   },
 });

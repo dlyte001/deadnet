@@ -20,7 +20,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 function setup(overrides: Partial<AppStore> = {}) {
   const noop = vi.fn(async () => {});
   state.current = {
-    phase: "connected", error: null, serverReachable: true, sessionMessages: 0, backendUrl: "http://localhost:4000", identity: { deviceId: "device01", token: "secret", username: "One", registeredAt: new Date().toISOString(), authFailures: 0 },
+    phase: "connected", error: null, serverReachable: true, sessionMessages: 0, presenceStatus: "ready", presenceError: null, backendUrl: "http://localhost:4000", identity: { deviceId: "device01", token: "secret", username: "One", registeredAt: new Date().toISOString(), authFailures: 0 },
     messages: new Map(), channels: [{ channelId: "general", name: "general", joined: true, isDefault: true, memberCount: 2, description: "" }], devices: [{ deviceId: "device02", username: "Two", connected: true }], sosAlerts: [], stats: null, outbox: [], username: "One", browserOnline: true,
     setBackendUrl: noop, register: noop, resetIdentity: vi.fn(async () => {}), composeMessage: noop, composeSos: noop, retryOutboxEntry: noop, removeOutboxEntry: noop, acknowledgeSos: noop, refreshDevices: noop, refreshChannels: noop, refreshStats: noop, joinChannel: noop, createChannel: noop, changeUsername: noop, ...overrides,
   };

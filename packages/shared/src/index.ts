@@ -14,3 +14,4 @@ export * from "./logic/routing.js";
 export * from "./logic/ratelimit.js";
 export * from "./logic/authz.js";
 export * from "./logic/sos.js";
+export * from "./logic/simulation.js";

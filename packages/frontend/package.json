@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@deadnet/shared": "^0.1.0",
+    "@xyflow/react": "^13.0.3",
     "idb": "^8.0.4",
     "lucide-react": "^1.84.0",
     "react": "^18.3.1",

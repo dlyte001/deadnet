@@ -25,6 +25,7 @@ import {
 import { emitWithAck, connectSocket, type MessageStatusEvent, type SosNewEvent, type SosAcknowledgedEvent } from "../lib/socket.js";
 import { AckEngine, OutboxEngine } from "../lib/outbox.js";
 import { persistMessages, SyncClient } from "../lib/sync.js";
+import { applyPresenceEvent, type PresenceEvent } from "../lib/topology.js";
 import { loadBackendUrl, saveBackendUrl } from "../lib/config.js";
 
 export type ConnectionPhase =
@@ -51,6 +52,8 @@ export interface AppStore {
   messages: Map<StreamId, Message[]>;
   channels: ChannelSummary[];
   devices: DeviceSummary[];
+  presenceStatus: "loading" | "ready" | "error";
+  presenceError: string | null;
   sosAlerts: SosAlert[];
   stats: StatsResponse | null;
   outbox: OutboxEntry[];
@@ -90,6 +93,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<Map<StreamId, Message[]>>(new Map());
   const [channels, setChannels] = useState<ChannelSummary[]>([]);
   const [devices, setDevices] = useState<DeviceSummary[]>([]);
+  const [presenceStatus, setPresenceStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [presenceError, setPresenceError] = useState<string | null>(null);
+  const presenceRevision = useRef(0);
   const [sosAlerts, setSosAlerts] = useState<SosAlert[]>([]);
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [outbox, setOutbox] = useState<OutboxEntry[]>([]);
@@ -134,13 +140,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshDevices = useCallback(async () => {
     const token = apiToken();
     if (!token || !identityRef.current) return;
+    const revision = presenceRevision.current;
     try {
       const result = await api.devices(backendUrl, token);
-      if (backendRef.current !== backendUrl) return;
+      if (backendRef.current !== backendUrl || presenceRevision.current !== revision) return;
+      setPresenceStatus("ready"); setPresenceError(null);
       setDevices(result.devices);
       await (await openDeadnetDb(backendUrl)).put("meta", result.devices, "devices");
-    } catch {
-      /* offline: keep last known */
+    } catch (err) {
+      if (backendRef.current === backendUrl && presenceRevision.current === revision) {
+        setPresenceStatus("error");
+        setPresenceError((err as Error).message || "Could not refresh authenticated presence.");
+      }
     }
   }, [backendUrl]);
 
@@ -244,6 +255,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       void db.put("identity", device, "device");
       setIdentity({ ...device });
       setPhase("connected");
+      presenceRevision.current += 1;
+      setPresenceStatus("loading");
       setError(null);
       void recover();
     });
@@ -303,11 +316,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
     });
 
-    socket.on("device:connected", () => {
+    socket.on("device:connected", (event: PresenceEvent) => {
+      if (socketRef.current !== socket) return;
+      presenceRevision.current += 1;
+      setDevices((previous) => applyPresenceEvent(previous, event, true));
       void refreshDevices();
       void refreshStats();
     });
-    socket.on("device:disconnected", () => {
+    socket.on("device:disconnected", (event: PresenceEvent) => {
+      if (socketRef.current !== socket) return;
+      presenceRevision.current += 1;
+      setDevices((previous) => applyPresenceEvent(previous, event, false));
       void refreshDevices();
       void refreshStats();
     });
@@ -455,6 +474,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOutbox([]);
     setChannels([]);
     setDevices([]); setStats(null); setError(null);
+    setPresenceStatus("loading"); setPresenceError(null); presenceRevision.current += 1;
     await clearInstanceData(backendUrl);
     setPhase("registering");
   }, [backendUrl]);
@@ -480,6 +500,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMessages(new Map());
     setSosAlerts([]);
     setOutbox([]); setChannels([]); setDevices([]); setStats(null); setError(null);
+    setPresenceStatus("loading"); setPresenceError(null); presenceRevision.current += 1;
     sessionSent.current.clear(); setSessionMessages(0);
   }, [backendUrl]);
 
@@ -596,7 +617,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     identity,
     messages,
     channels,
-    devices,
+    devices, presenceStatus, presenceError,
     sosAlerts,
     stats,
     outbox,
@@ -616,7 +637,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     joinChannel,
     createChannel,
     changeUsername,
-  }), [phase, error, serverReachable, sessionMessages, backendUrl, identity, messages, channels, devices, sosAlerts, stats, outbox, browserOnline]);
+  }), [phase, error, serverReachable, sessionMessages, backendUrl, identity, messages, channels, devices, presenceStatus, presenceError, sosAlerts, stats, outbox, browserOnline]);
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }

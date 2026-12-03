@@ -1,0 +1,49 @@
+{
+  "live": {
+    "authenticatedDevices": 2,
+    "serverNodes": 1,
+    "serverMediatedEdges": 2,
+    "selectedDevicePanel": true
+  },
+  "presence": {
+    "firstConnectAdded": true,
+    "closingOneTabKeptDevice": true,
+    "lastDisconnectRemoved": true
+  },
+  "simulator-normal": {
+    "route": "A → B → D → F",
+    "outcome": "Delivered"
+  },
+  "simulator-relay-failure": {
+    "route": "A → C → E → F",
+    "outcome": "Delivered"
+  },
+  "simulator-partition": {
+    "route": "No available route",
+    "outcome": "Undeliverable"
+  },
+  "inFlightReroute": true,
+  "simulationIsolation": {
+    "before": {
+      "messages": 0,
+      "outbox": 0,
+      "sos_broadcasts": 0
+    },
+    "after": {
+      "messages": 0,
+      "outbox": 0,
+      "sos_broadcasts": 0
+    }
+  },
+  "zoomAndFit": true,
+  "mobile": {
+    "width": 390,
+    "overflow": false,
+    "canvasHeight": 390,
+    "sourceControl": true
+  },
+  "reducedMotion": true,
+  "reset": true,
+  "runtimeExceptions": [],
+  "externalApplicationRequests": []
+}

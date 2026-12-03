@@ -88,3 +88,32 @@ it("live messages, SOS, delivery status persist and backend switch isolates all 
   await waitFor(() => expect(app.sosAlerts).toHaveLength(1));
   expect(app.sosAlerts[0]?.humanAcknowledgedByMe).toBe(true);
 });
+
+it("authenticated presence events update devices immediately and reject stale snapshots", async () => {
+  await boot(); await emit("hello");
+  await waitFor(() => expect(app.presenceStatus).toBe("ready"));
+  let resolveOld!: (result: { devices: Array<{ deviceId: string; username: string; connected: boolean }> }) => void;
+  mocks.devices.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }));
+  let staleRequest!: Promise<void>;
+  await act(async () => { staleRequest = app.refreshDevices(); });
+  mocks.devices.mockResolvedValue({ devices: [{ deviceId: "device02", username: "Two", connected: true }] });
+  await emit("device:connected", { deviceId: "device02", username: "Two" });
+  expect(app.devices.find((d) => d.deviceId === "device02")?.connected).toBe(true);
+  await act(async () => { resolveOld({ devices: [] }); await staleRequest; });
+  expect(app.devices.find((d) => d.deviceId === "device02")?.connected).toBe(true);
+  mocks.devices.mockResolvedValue({ devices: [{ deviceId: "device02", username: "Two", connected: false }] });
+  await emit("device:disconnected", { deviceId: "device02" });
+  expect(app.devices.find((d) => d.deviceId === "device02")?.connected).toBe(false);
+});
+
+it("presence fetch failures are explicit and recover without discarding identity", async () => {
+  await boot(); await emit("hello");
+  await waitFor(() => expect(app.presenceStatus).toBe("ready"));
+  mocks.devices.mockRejectedValueOnce(new Error("Presence unavailable"));
+  await act(async () => { await app.refreshDevices(); });
+  expect(app.presenceStatus).toBe("error"); expect(app.presenceError).toBe("Presence unavailable");
+  expect(app.identity?.deviceId).toBe("device01");
+  mocks.devices.mockResolvedValue({ devices: [] });
+  await act(async () => { await app.refreshDevices(); });
+  expect(app.presenceStatus).toBe("ready"); expect(app.presenceError).toBeNull();
+});

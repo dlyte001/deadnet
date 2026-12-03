@@ -330,28 +330,28 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 
 ### Phase 5: Network Intelligence
 
-- [ ] 24. Network Map (P0)
+- [x] 24. Network Map (P0)
   - React Flow topology: one node per connected device (username, short deviceId, status colour), updates within 1 s of `device:connected`/`device:disconnected`, distinct Simulated Node styling + legend stating they are not physical devices, LAN address display, real/simulated distinction in all modes.
   - Verify: component tests feeding topology events; legend assertion.
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 19.4_
 
-- [ ] 25. Survival Simulator (P0)
-  - [ ] 25.1 Simulation graph and node controls
+- [x] 25. Survival Simulator (P0)
+  - [x] 25.1 Simulation graph and node controls
     - Client-side graph disjoint from real topology; add/remove Simulated Nodes; interactive disconnect controls triggering route recomputation.
     - Verify: unit tests around graph state transitions.
     - _Requirements: 10.1, 10.2_
 
-  - [ ] 25.2 Simulated message delivery with route animation
+  - [x] 25.2 Simulated message delivery with route animation
     - `computeRoute` between connected nodes; animated hop-by-hop delivery; undeliverable when disconnected; alternative route when available.
     - Verify: component/unit tests with connected, disconnected, and rerouted graphs.
     - _Requirements: 10.3, 10.4_
 
-  - [ ] 25.3 Simulation labels
+  - [x] 25.3 Simulation labels
     - All simulated activity labeled `simulated`; never presented as physical mesh.
     - Verify: component test asserts label on every simulated element.
     - _Requirements: 10.5, 19.4_
 
-- [ ] 26. Checkpoint - Network intelligence complete
+- [x] 26. Checkpoint - Network intelligence complete
   - Ensure topology and simulator tests pass, ask the user if questions arise.
 
 ---
@@ -537,3 +537,10 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 Kiro completed and verified Phases 1–3 and left an uncommitted, incomplete Phase 4 frontend draft. Codex continued that draft after the owner reported exhausted Kiro credits. Phase 4 tasks 16–23 and deferred Property 5/task 5.4 are marked complete only after build, typecheck, lint and 185 automated tests passed (32 frontend; 153 shared/backend), plus production Chrome registration, persistence, SOS and responsive-breakpoint checks. Phase 5 was not started. Existing historical completion markers outside this scope are preserved.
 
 See `docs/phase4-codex-transition.md` for the evidence-based handoff boundary, original-source archive, actual backend-contract differences, verification results, limitations and manual testing instructions. This record attributes the continuation honestly; it does not imply Kiro performed Codex's work.
+
+
+## Phase 5 Codex continuation — December 3, 2026
+
+Following approval of Phase 4 at commit `1d22c53`, Codex implemented and verified Tasks 24–26. The live React Flow map uses authenticated presence and server-mediated links; the isolated simulator reuses Shared BFS with six-node normal, relay-failure and partition demonstrations. Build, typecheck, lint and 213 tests pass (all original 185 plus 28 Phase 5 tests); npm audit reports zero vulnerabilities. Production Chrome verifies real multi-tab presence, both graph controls, all three scenarios, in-flight rerouting, mobile/reduced-motion behavior and unchanged real-message stores. Screenshots and results are preserved under `docs/evidence/phase5/`; implementation details and demonstration instructions are in `docs/phase5-completion.md`.
+
+This continuation stops at Checkpoint 26. No later-phase tasks were marked complete.
