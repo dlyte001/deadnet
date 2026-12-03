@@ -47,6 +47,7 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
   app.disable("x-powered-by");
   app.set("trust proxy", policy.trust);
   app.use((req, res, next) => {
+    policy.diagnose(req, "http");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");

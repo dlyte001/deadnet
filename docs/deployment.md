@@ -1,6 +1,6 @@
 # Deployment runbook — Render Free demonstration and durable LAN
 
-Owner approved **$0**, Render **Free Web Service**, public GitHub repository **deadnet**, default branch **main**, and no paid disk/subscription. No public HTTPS deployment has been verified yet. Checkpoint 32 and Task 29.3 remain pending. Phase 8 is not started. The earlier Phase 7 report records the original persistent-host proposal; this runbook supersedes that provider recommendation.
+Owner approved **$0**, Render **Free Web Service**, public GitHub repository **deadnet**, default branch **main**, and no paid disk/subscription. The owner has deployed `3a611d1` at `https://deadnet-6tzb.onrender.com`, but public HTTPS requests currently return 426. See the [proxy diagnostic prerequisite](render-proxy-diagnostics.md). No successful public HTTPS/WSS acceptance has been verified yet. Checkpoint 32 and Task 29.3 remain pending. Phase 8 is not started. The earlier Phase 7 report records the original persistent-host proposal; this runbook supersedes that provider recommendation.
 
 ## Storage and architecture
 

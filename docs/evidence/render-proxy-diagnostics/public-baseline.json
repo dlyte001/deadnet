@@ -1,0 +1,19 @@
+{
+  "url": "https://deadnet-6tzb.onrender.com",
+  "ownerReportedCommit": "3a611d1",
+  "rootStatus": 426,
+  "rootErrorCode": "HTTPS_REQUIRED",
+  "healthStatus": 200,
+  "health": {
+    "status": "ok",
+    "database": "ready",
+    "registrationMode": "invite",
+    "app": "deadnet",
+    "uptimeSeconds": 473,
+    "deploymentMode": "hosted",
+    "storageMode": "ephemeral"
+  },
+  "healthHstsPresent": false,
+  "actualImmediatePeerObserved": false,
+  "publicFixedDeploymentVerified": false
+}

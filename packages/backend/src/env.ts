@@ -21,6 +21,7 @@ export function loadEnv(process_: Pick<NodeJS.Process, "env"> = process): Env {
   const mode = env.DEPLOYMENT_MODE ?? "lan";
   if (!["lan", "hosted"].includes(mode)) throw new Error("Invalid DEPLOYMENT_MODE");
   if (env.TRUST_PROXY && !["true", "false"].includes(env.TRUST_PROXY)) throw new Error("Invalid TRUST_PROXY");
+  if (env.PROXY_DIAGNOSTICS && !["true", "false"].includes(env.PROXY_DIAGNOSTICS)) throw new Error("Invalid PROXY_DIAGNOSTICS");
   const origin = (value: string) => {
     const url = new URL(value);
     if (url.origin !== value || !["http:", "https:"].includes(url.protocol) || (mode === "hosted" && url.protocol !== "https:")) throw new Error("Origins must be exact HTTP(S) origins; hosted origins require HTTPS");
@@ -43,6 +44,7 @@ export function loadEnv(process_: Pick<NodeJS.Process, "env"> = process): Env {
     deploymentMode: mode as "lan" | "hosted",
     staticDir: env.STATIC_DIR ? resolve(env.STATIC_DIR) : join(__dirname, "..", "..", "frontend", "dist"),
     trustProxy: env.TRUST_PROXY === "true",
+    proxyDiagnostics: env.PROXY_DIAGNOSTICS === "true",
     trustedProxies: env.TRUSTED_PROXIES?.split(",").map(x => x.trim()).filter(Boolean),
     publicOrigin, allowedOrigins: env.ALLOWED_ORIGINS?.split(",").map(x => origin(x.trim())),
     registrationMode: registrationMode as "open" | "invite" | "closed", registrationCode: env.REGISTRATION_CODE,

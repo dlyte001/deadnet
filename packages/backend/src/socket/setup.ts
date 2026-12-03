@@ -53,6 +53,7 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
     cors: { origin: scope.policy?.corsOrigins ?? false },
     allowRequest: (req, done) => {
       const policy = scope.policy;
+      policy?.diagnose(req, "socket");
       const allowed = io.engine.clientsCount < (scope.maxConnections ?? 100) && (!policy || (policy.originAllowed(req, req.headers.origin) && (!policy.hosted || policy.secure(req)))) &&
         scope.limiter.check("connect", policy?.clientIp(req) ?? req.socket.remoteAddress ?? "unknown").allowed;
       done(null, allowed);
