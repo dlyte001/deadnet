@@ -28,3 +28,5 @@ Owner-supplied deadline: **December 4, 2026, 11:00 PM WAT (UTC+1)**. Category: *
 - [ ] Submit before the confirmed deadline and verify the platform's confirmation.
 
 No public HTTPS verification, video upload or Devpost submission is claimed by this preparation. The configured repository is anonymously verified public on `main`; the final adaptation still needs pushing and fresh-clone verification. Render Free can lose identities/history on sleep/restart/redeploy and suspend on exhausted allowances. Confirm the hosted notice and privately deliver invitations. Do not check a box merely because a script or instruction exists.
+
+Public proxy update: actual HTTPS and authenticated WSS messaging passed at `https://deadnet-6tzb.onrender.com`, including invitation/token/Origin and protocol-spoof checks. See `docs/render-proxy-fix.md`. Public sleep/redeploy/stale-identity recovery, final adaptation revision and diagnostic shutdown must still be confirmed as applicable; do not check the broader deployment/submission gate based on transport checks alone.

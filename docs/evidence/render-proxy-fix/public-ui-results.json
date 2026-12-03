@@ -1,0 +1,8 @@
+{
+  "browser": "fresh isolated headless Chrome",
+  "publicHostedNotice": true,
+  "temporaryStorageNotice": true,
+  "invitationForm": true,
+  "credentialsEntered": false,
+  "publicApplicationUiVerified": true
+}

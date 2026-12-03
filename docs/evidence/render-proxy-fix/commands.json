@@ -1,0 +1,30 @@
+{
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "npm run lint",
+    "exitCode": 0
+  },
+  "test": {
+    "command": "npm test",
+    "exitCode": 0
+  },
+  "audit": {
+    "command": "npm audit",
+    "exitCode": 0
+  },
+  "ci": {
+    "command": "npm ci",
+    "exitCode": 0
+  },
+  "ci-build": {
+    "command": "npm run build (after npm ci)",
+    "exitCode": 0
+  }
+}

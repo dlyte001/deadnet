@@ -1,0 +1,29 @@
+{
+  "source": "Owner-supplied Render runtime diagnostics",
+  "records": [
+    {
+      "event": "deadnet:proxy",
+      "surface": "http",
+      "peer": "127.0.0.1",
+      "forwardedProtocol": "missing",
+      "trustedProxy": false,
+      "secure": false
+    },
+    {
+      "event": "deadnet:proxy",
+      "surface": "http",
+      "peer": "10.216.27.161",
+      "forwardedProtocol": "https",
+      "trustedProxy": true,
+      "secure": true
+    },
+    {
+      "event": "deadnet:proxy",
+      "surface": "http",
+      "peer": "127.0.0.1",
+      "forwardedProtocol": "https",
+      "trustedProxy": false,
+      "secure": false
+    }
+  ]
+}

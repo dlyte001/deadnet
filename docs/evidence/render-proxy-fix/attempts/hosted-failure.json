@@ -1,0 +1,6 @@
+{
+  "failure": "Expected values to be strictly equal:\n\n400 !== 403\n",
+  "pages": [
+    "DEADNET\n\nWhen the world goes offline, humanity stays connected.\n\nPublic demonstration — internet required. LAN mode is the intended internet-independent deployment. Use fictional names and messages only; do not enter confidential or real emergency information.\nTemporary hosted demo: identities, messages and server history may reset when the instance restarts or sleeps.\n\nCALLSIGN / USERNAME\n1–32 characters. Your device registers with this server and receives a secure device token.\nDEMONSTRATION ACCESS CODE\nUse the invitation supplied privately by the project owner.\nConnect to network\nEXPERIMENTAL PROTOTYPE — NOT A CERTIFIED EMERGENCY SYSTEM\nBackend settings"
+  ]
+}

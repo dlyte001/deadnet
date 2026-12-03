@@ -63,7 +63,7 @@ Owner-approved hosting is **Render Free Web Service ($0)** with **temporary host
 
 **Temporary hosted demonstration:** internet required. Identities, messages and server history may reset on restart, redeploy or sleep; cold starts can delay access. Use fictional data only. Rejected old identities stop retrying and offer explicit re-registration using the private invitation. Copy queued drafts from Backend settings before resetting local data. This public demo is not a reliable emergency service or an internet-independent deployment.
 
-[Exact Render settings, environment variables, proxy verification and recovery checks](docs/deployment.md). Public repository name **deadnet**, visibility **Public**, branch **main** are approved. **No actual public HTTPS deployment has been verified and no live URL is advertised here. Checkpoint 32 remains pending.**
+[Exact Render settings, environment variables, proxy verification and recovery checks](docs/deployment.md). Public repository name **deadnet**, visibility **Public**, branch **main** are approved. Public proxy checks passed at **https://deadnet-6tzb.onrender.com**, including authenticated HTTP/WSS messaging, invitations and Origin enforcement. [Proxy review and verification limits](docs/render-proxy-fix.md). **Checkpoint 32 remains pending** for the broader public recovery/submission checklist. Render diagnostic logging should be disabled after these checks.
 
 ## Architecture and stack
 

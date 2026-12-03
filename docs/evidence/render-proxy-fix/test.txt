@@ -1,0 +1,101 @@
+
+> deadnet@0.1.0 test
+> vitest --run
+
+
+ RUN  v5.1.2 /home/dlyte/Projects/deadnet
+
+ ✓ packages/backend/src/__tests__/messaging.spec.ts (10 tests) 2514ms
+   ✓ channel messaging between two devices (3)
+     ✓ delivers a submitted message to the other member with sequence 443ms
+   ✓ idempotent submission (Task 10.2; Properties 5/6) (4)
+     ✓ duplicate submission (same sender, identical payload) returns the original ack without rebroadcast 807ms
+   ✓ direct messaging and three-device authorization (Task 10.3; Req 5.1-5.3) (3)
+     ✓ delivers DMs only to the conversation participant 369ms
+ ✓ packages/backend/src/__tests__/acks-sync.spec.ts (9 tests) 2652ms
+   ✓ ack:received durable acknowledgements (Task 12.1; Property 7) (3)
+     ✓ records a delivery receipt, notifies the sender, and is idempotent 572ms
+   ✓ sync:request gap recovery (Task 12.2) (6)
+     ✓ bound pagination: hasMore triggers follow-up requests 1067ms
+ ✓ packages/backend/src/__tests__/proxy-diagnostics.spec.ts (7 tests) 4163ms
+   ✓ uses the same policy and diagnostics for actual HTTP and WebSocket requests without bypassing admission 743ms
+   ✓ preserves rate buckets despite injected leftmost forwarded IPs 3347ms
+ ✓ packages/backend/src/__tests__/deployment-security.spec.ts (10 tests) 4658ms
+   ✓ requires HTTPS for hosted content, preserves HTTP health probes and serves security headers 339ms
+   ✓ rejects hostile HTTP and WebSocket origins while allowing the configured judge origin 543ms
+   ✓ limits API floods despite spoofed forwarded IPs and keeps health probes available 3385ms
+ ✓ packages/shared/src/__tests__/routing.test.ts (11 tests) 1700ms
+   ✓ computeRoute (BFS shortest path) (8)
+     ✓ every produced route is valid, simple and shortest (BFS level bound) 544ms
+     ✓ deterministic: identical inputs always produce the identical route 343ms
+     ✓ route recomputation after node failure is deterministic and valid 549ms
+ ✓ packages/backend/src/__tests__/presence-ratelimit.spec.ts (8 tests) 2716ms
+   ✓ multi-socket presence (Task 13.2) (2)
+     ✓ a device with two sockets stays connected after one closes 799ms
+   ✓ rate limiting (Task 13.1) (3)
+     ✓ messaging is limited to 60 per minute per device with visible errors 527ms
+     ✓ other devices are not affected by one device's rate limit 819ms
+ ✓ packages/frontend/src/__tests__/network-pages.test.tsx (7 tests) 6001ms
+   ✓ live map (3)
+     ✓ renders genuine connected devices, selection details and the server-mediated legend 976ms
+     ✓ validates configured LAN address and copies it, with clipboard fallback 484ms
+   ✓ local simulator (4)
+     ✓ supports scenarios A, B, C and recalculates route/hop metrics 1064ms
+     ✓ adds/removes a node and links, and restores a failed relay 1748ms
+     ✓ animates hops to delivery entirely offline without calling transport or persistence 617ms
+     ✓ honors reduced motion and exposes responsive zoom/fit controls 801ms
+ ✓ packages/frontend/src/__tests__/session.test.tsx (7 tests) 1599ms
+   ✓ registration persists token in IndexedDB and stored identity bypasses registration 422ms
+   ✓ live messages, SOS, delivery status persist and backend switch isolates all state 354ms
+ ✓ packages/backend/src/__tests__/sos.spec.ts (6 tests) 2130ms
+   ✓ sos:submit (4)
+     ✓ persists, acknowledges and distributes an SOS to all devices 1112ms
+     ✓ duplicate SOS submission is idempotent without redistribution 395ms
+ ✓ packages/shared/src/__tests__/sync.test.ts (19 tests) 1770ms
+   ✓ findGaps (3)
+     ✓ gaps always lie between the cursor and the maximum received 1333ms
+ ✓ packages/frontend/src/__tests__/components.test.tsx (18 tests) 6446ms
+   ✓ command centre UI (15)
+     ✓ renders status palette, prototype, empty, error and modal 485ms
+     ✓ navigation at 767px honors mobile <=768 and desktop >768 602ms
+     ✓ stored identity bypasses registration and all seven routes resolve 2109ms
+     ✓ Feature: deadnet, Property 14 — generated hostile content stays literal 896ms
+     ✓ settings updates username, normalizes backend origin, and confirms reset 401ms
+ ✓ packages/backend/src/__tests__/phase6-reliability.spec.ts (5 tests) 1180ms
+   ✓ repairs sender delivery counts through sync even when its history cursor is already current 701ms
+ ✓ packages/frontend/src/__tests__/persistence.test.ts (11 tests) 12712ms
+   ✓ universal outbox (4)
+     ✓ Feature: deadnet, Property 5 — order and removal only after durable acknowledgement 4211ms
+     ✓ a lost persistence acknowledgement retains the entry and retries the same identifier 8032ms
+ ✓ packages/backend/src/__tests__/registration.spec.ts (9 tests) 1181ms
+ ✓ packages/backend/src/__tests__/channels.spec.ts (7 tests) 1536ms
+   ✓ channels (7)
+     ✓ creates a channel and auto-joins the creator 473ms
+ ✓ packages/frontend/src/__tests__/client-integration.spec.ts (3 tests) 1006ms
+   ✓ two devices: offline queue, ordered durable flush, delivery receipts, duplicate retry and DM 810ms
+ ✓ packages/shared/src/__tests__/sos.test.ts (7 tests) 552ms
+ ✓ packages/shared/src/__tests__/dedupe.test.ts (12 tests) 663ms
+ ✓ packages/shared/src/__tests__/simulation.test.ts (11 tests) 487ms
+   ✓ isolated simulation state (11)
+     ✓ Feature: deadnet, simulation state invariants — graph edits preserve valid references and simulation labels 413ms
+ ✓ packages/backend/src/__tests__/render-free.spec.ts (4 tests) 694ms
+   ✓ rejects stale tokens after a real hosted SQLite reset, still requires an invitation, and sends with the new identity 560ms
+ ✓ packages/shared/src/__tests__/streams.test.ts (5 tests) 263ms
+ ✓ packages/shared/src/__tests__/authz.test.ts (10 tests) 141ms
+ ✓ packages/shared/src/__tests__/schemas.test.ts (19 tests) 166ms
+ ✓ packages/shared/src/__tests__/ratelimit.test.ts (7 tests) 135ms
+ ✓ packages/frontend/src/__tests__/topology.test.ts (8 tests) 109ms
+ ✓ packages/frontend/src/__tests__/palette.test.ts (2 tests) 35ms
+ ✓ packages/backend/src/__tests__/database.spec.ts (8 tests) 127ms
+ ✓ packages/shared/src/__tests__/smoke.test.ts (5 tests) 44ms
+ ✓ packages/backend/src/__tests__/restart-persistence.spec.ts (1 test) 38ms
+ ✓ packages/backend/src/__tests__/render-loopback.spec.ts (3 tests) 352ms
+   ✓ enforces the parsed Render policy on HTTP and Socket.IO while retaining invitations, tokens and Origins 322ms
+
+ Test Files  30 passed (30)
+      Tests  249 passed (249)
+   Start at  12:28:28
+   Duration  19.48s (tests 57%, import 30%, environment 7%, transform 5%, worker 1%, setup 1%)
+
+    Isolate  30 workers spawned · ~1.16s startup each (spawn + environment, per file)
+             at least ~3.82s faster with isolate: false — reuses workers across files instead of one per file

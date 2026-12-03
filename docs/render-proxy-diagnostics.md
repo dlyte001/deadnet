@@ -1,5 +1,7 @@
 # Render HTTPS failure investigation
 
+**Historical diagnostic prerequisite:** runtime evidence is now available. See the [targeted correction and current verification status](render-proxy-fix.md). The original investigation below is retained.
+
 The owner reports deployment of `3a611d1` at `https://deadnet-6tzb.onrender.com`. Read-only checks on December 3, 2026 confirm `/` returns HTTP 426 `HTTPS_REQUIRED`; `/api/health` returns 200 with hosted/ephemeral/invite configuration but without HSTS. Deployment occurred; successful public HTTP/WebSocket acceptance has not occurred. Checkpoint 32 remains pending.
 
 ## Confirmed behavior and missing evidence

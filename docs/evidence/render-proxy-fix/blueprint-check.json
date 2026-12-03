@@ -1,0 +1,6 @@
+{
+  "exactProxyCsv": true,
+  "diagnosticsDefaultOff": true,
+  "freePlanWithoutDisk": true,
+  "providerAccountChanged": false
+}
