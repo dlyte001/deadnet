@@ -23,6 +23,11 @@ it("rejects missing/ambiguous protocols and neighboring or arbitrary peers despi
   expect(networkPolicy(env, true, false).secure(request("127.0.0.1", "https"))).toBe(false);
   expect(policy.originAllowed(request("127.0.0.1", "https"), "https://attacker.test")).toBe(false);
 });
+it("retires temporary production logging even when a stale dashboard flag remains enabled", () => {
+  expect(loadEnv({ env: { NODE_ENV: "production", PROXY_DIAGNOSTICS: "true" } }).proxyDiagnostics).toBe(false);
+  expect(loadEnv({ env: { NODE_ENV: "production", PROXY_DIAGNOSTICS: "false" } }).proxyDiagnostics).toBe(false);
+  expect(loadEnv({ env: { PROXY_DIAGNOSTICS: "true" } }).proxyDiagnostics).toBe(true);
+});
 let server: DeadnetServer | undefined;
 const sockets: Socket[] = [];
 afterEach(async () => { sockets.forEach(socket => socket.disconnect()); sockets.length = 0; await server?.close(); server = undefined; });

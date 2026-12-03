@@ -1,0 +1,8 @@
+{
+  "actualPublicOrigin": true,
+  "exactObservedProxyCsv": true,
+  "diagnosticsOff": true,
+  "freePlanWithoutDisk": true,
+  "exactBuildStartHealth": true,
+  "appliedToRenderAccount": false
+}

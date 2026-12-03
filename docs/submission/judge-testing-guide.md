@@ -24,3 +24,5 @@ Keep pages open, stop the backend, compose two messages and a fictional SOS, and
 Choose A normal (A→B→D→F), B relay failure (A→C→E→F), C partition (no route/undeliverable), restore a node and reset. Simulated traffic must not change real message/SOS history.
 
 Automated evidence and known limits are in the Phase 6/7 reports. The owner confirmed physical Fedora–smartphone DM delivery without internet; physical SOS/restart/outbox tests remain unconfirmed. A local 144 ms Chrome observation is not a physical LAN performance guarantee.
+
+Public source: https://github.com/dlyte001/deadnet. Current verification and separately outstanding submission materials are recorded in [the final review](../phase7-final-review.md). Register only with a privately supplied invitation, use fictional data, and allow time for Free-tier cold starts. Do not publish the invitation in Devpost text or video.

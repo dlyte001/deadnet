@@ -1,0 +1,9 @@
+{
+  "productionProcess": true,
+  "staleTrueFlag": true,
+  "exactProxyCsv": true,
+  "httpHttpsForwarding": true,
+  "socketHttpsForwardingAndTokenRejection": true,
+  "proxyDiagnosticRecords": 0,
+  "gracefulShutdown": true
+}

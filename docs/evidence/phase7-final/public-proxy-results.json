@@ -1,0 +1,19 @@
+{
+  "scope": "actual public HTTPS and WSS; no server reset or deployment/account mutation",
+  "origin": "https://deadnet-6tzb.onrender.com",
+  "checks": {
+    "httpsHtmlHeadersAndSpoofedSchemeOverwriting": true,
+    "httpRedirectDespiteSpoofedScheme": true,
+    "hostedEphemeralInviteHealth": true,
+    "wssTransportAndTokenEnforcement": true,
+    "invitationStillRequired": true,
+    "httpAndWssHostileOriginRejected": true,
+    "privateDmAndDeviceReceipt": true,
+    "authenticatedDmHistory": true,
+    "reconnectAndSync": true,
+    "localInvitationAccepted": true,
+    "authenticatedHttpAndWssMessaging": true
+  },
+  "authenticatedApplicationVerified": true,
+  "checkpoint32Complete": false
+}

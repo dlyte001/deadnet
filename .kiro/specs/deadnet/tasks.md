@@ -401,7 +401,7 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 
 ### Phase 7: Deployment and Documentation
 
-- [ ] 29. Production build and deployment modes (P0)
+- [x] 29. Production build and deployment modes (P0)
   - [x] 29.1 Production build wiring
     - `npm run build` produces the frontend bundle served by Express from one origin; `npm start` boots the production server with env config.
     - Verify: clean clone → `npm ci && npm run build && npm start` → browse to `HOST:PORT`.
@@ -412,7 +412,7 @@ Implementation language: **TypeScript** (per the design document's explicit stac
     - Verify: manual two-device LAN smoke test documented in README.
     - _Requirements: 15.1, 15.3, 19.1_
 
-  - [ ] 29.3 Hosted Demonstration Mode
+  - [x] 29.3 Hosted Demonstration Mode
     - `DEPLOYMENT_MODE=hosted` behind mandatory HTTPS (reverse proxy); frontend shows internet-present notice stating LAN Mode is the intended offline deployment; simulated-functionality labels active in all modes.
     - Verify: hosted-mode UI flag test.
     - _Requirements: 19.2, 19.3, 19.4_
@@ -567,3 +567,12 @@ Task 29.3 is prepared and locally tested but remains unchecked until a real publ
 The owner approved Render Free Web Service, a $0 hosting budget, public GitHub repository `deadnet`, default branch `main`, and no paid disk/subscription. Codex adapted the existing single-process SQLite application for explicitly temporary hosted storage while retaining durable Local LAN file storage. Hosted notices identify possible identity/history loss on instance restart or sleep. Rejected hosted identities stop authentication retries, retain cached drafts until explicit reset, survive reload in recovery state and require an invitation to register again. The free Blueprint contains no paid resource or disk. No Kiro source, specifications, steering, hooks, archived evidence or Git history was discarded.
 
 The original 234 tests are retained with five focused additions (239 passing cases); deployment/recovery and LAN production verification are detailed in `docs/render-free-completion.md`. The existing remote is anonymously verified public on `main`. **Task 29.3, parent 29 and Checkpoint 32 remain unchecked:** actual public Render HTTPS/WSS, ingress trust, hosted reset/wake behavior and final public submission artifacts still require verification. Provider/repository decisions are approved, not awaiting repeat approval. This continuation does not implement Phase 8 or claim a deployed public service.
+
+
+## Phase 7 final public proxy review — December 3, 2026
+
+The owner deployed the public application at `https://deadnet-6tzb.onrender.com` and supplied runtime evidence for HTTPS forwarding through 10.x and exact loopback. The targeted list `10.0.0.0/8,127.0.0.1/32` is verified without relaxing HTTPS/Origin/authentication/rate controls. Actual public invitation admission, authenticated HTTP/WSS, general messaging, private DM delivery/receipt, authorized history and reconnect/sync pass. The registration UI is owner-confirmed and hosted UI mode tests remain passing. Tasks 29.3 and parent 29 are now marked complete on that evidence, retaining prior build/LAN verification.
+
+All 249 previous tests remain, with one production diagnostic-retirement regression (250 passing cases). Production ignores a stale enabled diagnostic flag; a real built-process smoke test verifies zero proxy diagnostic records with HTTP/socket controls intact. Deploy the final revision to apply that retirement; live dashboard state/current revision is not inferred from public responses. Kiro assets, archives and prior evidence remain unchanged.
+
+Checkpoint 32 stays unchecked: final diagnostic-retirement revision deployment/fresh public setup, private judge invitation delivery, final recorded/public video and official submission-ready field/rule review still need confirmation. Actual Devpost submission is a separate action. See `docs/phase7-final-review.md` and the submission checklist for evidence, trust assumptions and outstanding materials. No Phase 8 work begins.

@@ -1,5 +1,7 @@
 # Render HTTPS reverse-proxy compatibility fix
 
+**Historical correction report:** the [final review](phase7-final-review.md) records renewed public checks and production diagnostics retirement. The original results and deployment instructions below are preserved.
+
 Date: December 3, 2026 (WAT). Diagnostic prerequisite: `c7d8768`. Targeted correction:
 
 ```dotenv

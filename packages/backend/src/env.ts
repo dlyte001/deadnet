@@ -44,7 +44,9 @@ export function loadEnv(process_: Pick<NodeJS.Process, "env"> = process): Env {
     deploymentMode: mode as "lan" | "hosted",
     staticDir: env.STATIC_DIR ? resolve(env.STATIC_DIR) : join(__dirname, "..", "..", "frontend", "dist"),
     trustProxy: env.TRUST_PROXY === "true",
-    proxyDiagnostics: env.PROXY_DIAGNOSTICS === "true",
+    // The temporary investigation is closed: never log proxy diagnostics in production.
+    // Explicit factory/non-production diagnostics remain available to regression fixtures.
+    proxyDiagnostics: env.NODE_ENV !== "production" && env.PROXY_DIAGNOSTICS === "true",
     trustedProxies: env.TRUSTED_PROXIES?.split(",").map(x => x.trim()).filter(Boolean),
     publicOrigin, allowedOrigins: env.ALLOWED_ORIGINS?.split(",").map(x => origin(x.trim())),
     registrationMode: registrationMode as "open" | "invite" | "closed", registrationCode: env.REGISTRATION_CODE,

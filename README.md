@@ -29,7 +29,9 @@ These are automated production-browser screenshots with fictional test data. The
 - Responsive dark interface, keyboard controls, reduced-motion support and honest connectivity indicators.
 - Hosted-demo invitations, origin restrictions, bounded resources and an HTTPS proxy boundary.
 
-**Status:** local MVP verified; deployment preparation is available. No public HTTPS deployment or Devpost submission is claimed. Physical LAN messaging has been confirmed by the owner; broader physical SOS/recovery checks remain pending.
+**Live demo:** https://deadnet-6tzb.onrender.com · **Public source:** https://github.com/dlyte001/deadnet
+
+**Status:** local MVP and public HTTPS/Socket.IO communication verified. Hosted registration requires a private invitation and uses temporary storage. Physical LAN messaging is owner-confirmed; broader physical SOS/recovery tests, the final video and Devpost submission are not claimed. See the [final review and outstanding materials](docs/phase7-final-review.md).
 
 ## Three-command judge setup
 
@@ -63,7 +65,7 @@ Owner-approved hosting is **Render Free Web Service ($0)** with **temporary host
 
 **Temporary hosted demonstration:** internet required. Identities, messages and server history may reset on restart, redeploy or sleep; cold starts can delay access. Use fictional data only. Rejected old identities stop retrying and offer explicit re-registration using the private invitation. Copy queued drafts from Backend settings before resetting local data. This public demo is not a reliable emergency service or an internet-independent deployment.
 
-[Exact Render settings, environment variables, proxy verification and recovery checks](docs/deployment.md). Public repository name **deadnet**, visibility **Public**, branch **main** are approved. Public proxy checks passed at **https://deadnet-6tzb.onrender.com**, including authenticated HTTP/WSS messaging, invitations and Origin enforcement. [Proxy review and verification limits](docs/render-proxy-fix.md). **Checkpoint 32 remains pending** for the broader public recovery/submission checklist. Render diagnostic logging should be disabled after these checks.
+[Exact Render settings, environment variables, proxy verification and recovery checks](docs/deployment.md). Public repository name **deadnet**, visibility **Public**, branch **main** are approved. Public proxy checks passed at **https://deadnet-6tzb.onrender.com**, including authenticated HTTP/WSS messaging, invitations and Origin enforcement. [Proxy review and verification limits](docs/render-proxy-fix.md). **Checkpoint 32 remains pending** for the broader public recovery/submission checklist. Production proxy diagnostics are retired: the next deployment ignores even a stale `PROXY_DIAGNOSTICS=true` flag. Keep the dashboard value `false`.
 
 ## Architecture and stack
 
