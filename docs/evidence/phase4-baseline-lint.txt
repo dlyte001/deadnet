@@ -1,0 +1,21 @@
+
+> deadnet@0.1.0 lint
+> eslint .
+
+
+/home/dlyte/Projects/deadnet/packages/frontend/src/lib/sync.ts
+   12:7   error  'PAGE_LIMIT' is assigned a value but never used                           @typescript-eslint/no-unused-vars
+  149:51  error  'cursor' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+
+/home/dlyte/Projects/deadnet/packages/frontend/src/pages/Messages.tsx
+   6:27  error  'StreamId' is defined but never used    @typescript-eslint/no-unused-vars
+  12:3   error  'ErrorState' is defined but never used  @typescript-eslint/no-unused-vars
+  18:10  error  'uuidv4' is defined but never used      @typescript-eslint/no-unused-vars
+
+/home/dlyte/Projects/deadnet/packages/frontend/src/state/store.tsx
+  194:33  error  'hello' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+  377:5   error  Definition for rule 'react-hooks/exhaustive-deps' was not found          react-hooks/exhaustive-deps
+  565:5   error  Definition for rule 'react-hooks/exhaustive-deps' was not found          react-hooks/exhaustive-deps
+
+✖ 8 problems (8 errors, 0 warnings)
+

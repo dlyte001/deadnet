@@ -1,0 +1,23 @@
+{
+  "767": {
+    "sidebar": "none",
+    "menu": "block",
+    "overflow": false
+  },
+  "768": {
+    "sidebar": "none",
+    "menu": "block",
+    "overflow": false
+  },
+  "769": {
+    "sidebar": "flex",
+    "menu": "none",
+    "overflow": false
+  },
+  "registration": true,
+  "connectivity": true,
+  "palette": "rgb(11, 15, 20)",
+  "reloadPersistence": true,
+  "sos": true,
+  "errors": []
+}

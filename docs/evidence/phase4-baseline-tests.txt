@@ -1,0 +1,55 @@
+
+> deadnet@0.1.0 test
+> vitest --run
+
+
+ RUN  v5.1.2 /home/dlyte/Projects/deadnet
+
+ ✓ packages/shared/src/__tests__/sync.test.ts (19 tests) 1317ms
+   ✓ findGaps (3)
+     ✓ gaps always lie between the cursor and the maximum received 968ms
+ ✓ packages/backend/src/__tests__/registration.spec.ts (9 tests) 667ms
+ ✓ packages/backend/src/__tests__/channels.spec.ts (7 tests) 1126ms
+   ✓ channels (7)
+     ✓ creates a channel and auto-joins the creator 473ms
+ ✓ packages/backend/src/__tests__/sos.spec.ts (6 tests) 1550ms
+   ✓ sos:submit (4)
+     ✓ persists, acknowledges and distributes an SOS to all devices 719ms
+     ✓ duplicate SOS submission is idempotent without redistribution 464ms
+ ✓ packages/backend/src/__tests__/acks-sync.spec.ts (9 tests) 1694ms
+   ✓ ack:received durable acknowledgements (Task 12.1; Property 7) (3)
+     ✓ records a delivery receipt, notifies the sender, and is idempotent 635ms
+   ✓ sync:request gap recovery (Task 12.2) (6)
+     ✓ bound pagination: hasMore triggers follow-up requests 378ms
+ ✓ packages/backend/src/__tests__/presence-ratelimit.spec.ts (8 tests) 1652ms
+   ✓ multi-socket presence (Task 13.2) (2)
+     ✓ a device with two sockets stays connected after one closes 853ms
+ ✓ packages/shared/src/__tests__/routing.test.ts (11 tests) 1131ms
+   ✓ computeRoute (BFS shortest path) (8)
+     ✓ every produced route is valid, simple and shortest (BFS level bound) 545ms
+ ✓ packages/shared/src/__tests__/dedupe.test.ts (12 tests) 430ms
+ ✓ packages/backend/src/__tests__/messaging.spec.ts (10 tests) 2022ms
+   ✓ channel messaging between two devices (3)
+     ✓ delivers a submitted message to the other member with sequence 454ms
+   ✓ idempotent submission (Task 10.2; Properties 5/6) (4)
+     ✓ duplicate submission (same sender, identical payload) returns the original ack without rebroadcast 660ms
+   ✓ direct messaging and three-device authorization (Task 10.3; Req 5.1-5.3) (3)
+     ✓ delivers DMs only to the conversation participant 364ms
+ ✓ packages/shared/src/__tests__/sos.test.ts (7 tests) 342ms
+ ✓ packages/shared/src/__tests__/streams.test.ts (5 tests) 157ms
+ ✓ packages/shared/src/__tests__/authz.test.ts (10 tests) 95ms
+ ✓ packages/shared/src/__tests__/ratelimit.test.ts (7 tests) 81ms
+ ✓ packages/shared/src/__tests__/schemas.test.ts (19 tests) 137ms
+ ✓ packages/frontend/src/__tests__/palette.test.ts (2 tests) 22ms
+ ✓ packages/backend/src/__tests__/database.spec.ts (8 tests) 84ms
+ ✓ packages/shared/src/__tests__/smoke.test.ts (5 tests) 21ms
+ ✓ packages/backend/src/__tests__/restart-persistence.spec.ts (1 test) 21ms
+
+ Test Files  18 passed (18)
+      Tests  155 passed (155)
+   Start at  00:47:50
+   Duration  5.68s (tests 50%, import 43%, transform 6%, worker 1%)
+
+    Isolate  18 workers spawned · ~660ms startup each (spawn + environment, per file)
+             at least ~1.04s faster with isolate: false — reuses workers across files instead of one per file
+

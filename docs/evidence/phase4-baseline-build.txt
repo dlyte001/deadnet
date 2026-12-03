@@ -1,0 +1,71 @@
+
+> deadnet@0.1.0 build
+> npm run build -w @deadnet/shared && npm run build -w @deadnet/backend && npm run build -w @deadnet/frontend
+
+
+> @deadnet/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @deadnet/backend@0.1.0 build
+> tsc -p tsconfig.json && cp src/db/schema.sql dist/db/schema.sql
+
+
+> @deadnet/frontend@0.1.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+
+src/lib/db.ts(64,11): error TS2300: Duplicate identifier 'DeadnetDB'.
+src/lib/db.ts(86,13): error TS2300: Duplicate identifier 'DeadnetDB'.
+src/lib/db.ts(94,5): error TS2322: Type 'Promise<IDBPDatabase<DeadnetDB>>' is not assignable to type 'Promise<DeadnetDB>'.
+  Type 'IDBPDatabase<DeadnetDB>' is missing the following properties from type 'DeadnetDB': identity, messages, outbox, cursors, and 4 more.
+src/lib/db.ts(105,44): error TS2353: Object literal may only specify known properties, and 'key' does not exist in type 'IDBObjectStoreParameters'.
+src/lib/db.ts(108,22): error TS2345: Argument of type 'Promise<DeadnetDB> | undefined' is not assignable to parameter of type 'Promise<DeadnetDB>'.
+  Type 'undefined' is not assignable to type 'Promise<DeadnetDB>'.
+src/lib/db.ts(110,3): error TS2322: Type 'Promise<DeadnetDB> | undefined' is not assignable to type 'Promise<DeadnetDB>'.
+  Type 'undefined' is not assignable to type 'Promise<DeadnetDB>'.
+src/lib/db.ts(116,14): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/lib/db.ts(116,14): error TS18048: 'db.transaction' is possibly 'undefined'.
+src/lib/db.ts(116,17): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(164,43): error TS2345: Argument of type 'DeadnetDB' is not assignable to parameter of type 'import("/home/dlyte/Projects/deadnet/packages/frontend/src/lib/db").DeadnetDB'.
+  Type 'DeadnetDB' is missing the following properties from type 'IDBPDatabase<DeadnetDB>': objectStoreNames, createObjectStore, deleteObjectStore, transaction, and 24 more.
+src/state/store.tsx(191,37): error TS2345: Argument of type 'DeadnetDB' is not assignable to parameter of type 'import("/home/dlyte/Projects/deadnet/packages/frontend/src/lib/db").DeadnetDB'.
+  Type 'DeadnetDB' is missing the following properties from type 'IDBPDatabase<DeadnetDB>': objectStoreNames, createObjectStore, deleteObjectStore, transaction, and 24 more.
+src/state/store.tsx(199,35): error TS2345: Argument of type 'DeadnetDB' is not assignable to parameter of type 'import("/home/dlyte/Projects/deadnet/packages/frontend/src/lib/db").DeadnetDB'.
+  Type 'DeadnetDB' is missing the following properties from type 'IDBPDatabase<DeadnetDB>': objectStoreNames, createObjectStore, deleteObjectStore, transaction, and 24 more.
+src/state/store.tsx(304,14): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(304,17): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(339,10): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(339,13): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(347,28): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(347,28): error TS18048: 'db.get' is possibly 'undefined'.
+src/state/store.tsx(347,31): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(353,38): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(353,41): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(365,34): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(365,37): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(402,11): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(402,14): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(440,49): error TS2345: Argument of type 'DeadnetDB' is not assignable to parameter of type 'import("/home/dlyte/Projects/deadnet/packages/frontend/src/lib/db").DeadnetDB'.
+  Type 'DeadnetDB' is missing the following properties from type 'IDBPDatabase<DeadnetDB>': objectStoreNames, createObjectStore, deleteObjectStore, transaction, and 24 more.
+src/state/store.tsx(459,60): error TS2345: Argument of type 'DeadnetDB' is not assignable to parameter of type 'import("/home/dlyte/Projects/deadnet/packages/frontend/src/lib/db").DeadnetDB'.
+  Type 'DeadnetDB' is missing the following properties from type 'IDBPDatabase<DeadnetDB>': objectStoreNames, createObjectStore, deleteObjectStore, transaction, and 24 more.
+src/state/store.tsx(500,11): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(500,14): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+src/state/store.tsx(536,11): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+src/state/store.tsx(536,14): error TS2349: This expression is not callable.
+  Type 'DBSchemaValue' has no call signatures.
+npm error Lifecycle script `build` failed with error:
+npm error code 2
+npm error path /home/dlyte/Projects/deadnet/packages/frontend
+npm error workspace @deadnet/frontend@0.1.0
+npm error location /home/dlyte/Projects/deadnet/packages/frontend
+npm error command failed
+npm error command sh -c tsc -p tsconfig.json --noEmit && vite build

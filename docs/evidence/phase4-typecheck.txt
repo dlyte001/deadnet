@@ -1,0 +1,16 @@
+
+> deadnet@0.1.0 typecheck
+> npm run typecheck -ws --if-present
+
+
+> @deadnet/backend@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @deadnet/frontend@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @deadnet/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+

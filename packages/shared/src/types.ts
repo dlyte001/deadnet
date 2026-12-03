@@ -88,6 +88,9 @@ export interface Message {
   /** Server persistence timestamp (ISO), set on `sent`. */
   serverTimestamp: string | null;
   severity: SeverityLevel | "unknown";
+  /** Durable device delivery counts when supplied to the sender. */
+  deliveredCount?: number;
+  recipientCount?: number;
 }
 
 /** SOS broadcast (Requirements 6.x, 18.x). */

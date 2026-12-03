@@ -43,6 +43,15 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
   const startedAt = Date.now();
 
   app.disable("x-powered-by");
+  // Backend selection in Settings may target another trusted LAN origin.
+  // Authentication uses explicit bearer tokens, never ambient cookies.
+  app.use("/api", (req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    if (req.method === "OPTIONS") { res.sendStatus(204); return; }
+    next();
+  });
   app.use(express.json({ limit: "8kb" }));
   if (env.trustProxy) {
     app.set("trust proxy", 1);

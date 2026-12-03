@@ -46,7 +46,7 @@ function deviceRoom(deviceId: string): string {
 export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketScope, "io">): Server {
   const io = new Server(httpServer, {
     maxHttpBufferSize: 8 * 1024,
-    cors: { origin: false }, // same-origin in dev (proxy) and production (single Express origin)
+    cors: { origin: "*" }, // explicit token auth supports selected trusted-LAN instances
   });
   const full: SocketScope = { ...scope, io };
 
@@ -148,6 +148,8 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
             sequenceNumber: existing.sequence_number,
             serverTimestamp: existing.server_timestamp,
             duplicate: true,
+            deliveredCount: full.db.deliveryCounts(existing.id).delivered,
+            recipientCount: full.db.deliveryCounts(existing.id).total,
           });
           return;
         }
@@ -217,6 +219,8 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
         status: "sent",
         sequenceNumber: persisted.sequence,
         serverTimestamp: persisted.serverTimestamp,
+        deliveredCount: 0,
+        recipientCount: recipientIds.length,
       });
 
       /* Best-effort broadcast; recovery via sync (Requirement 3.10). */
@@ -272,6 +276,8 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
             sequenceNumber: existing.sequence_number,
             serverTimestamp: existing.server_timestamp,
             duplicate: true,
+            deliveredCount: full.db.deliveryCounts(existing.id).delivered,
+            recipientCount: full.db.deliveryCounts(existing.id).total,
           });
           return;
         }
@@ -315,6 +321,8 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
         status: "sent",
         sequenceNumber: persisted.sequence,
         serverTimestamp: persisted.serverTimestamp,
+        deliveredCount: 0,
+        recipientCount: recipientIds.length,
       });
 
       io.to(SOS_GLOBAL_STREAM).emit("sos:new", {

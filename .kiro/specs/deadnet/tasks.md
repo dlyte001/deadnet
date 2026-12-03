@@ -109,7 +109,7 @@ Implementation language: **TypeScript** (per the design document's explicit stac
   - [x] 5.1 Property test: Deduplication (Property 1, validates Req 8.4, 8.5, 8.8, 14.5, 18.5)
   - [x] 5.2 Property test: Synchronization merge idempotence + no loss by sequence (Properties 2-3, validates Req 8.3, 8.4, 8.5, 18.4)
   - [x] 5.3 Property test: Cursor monotonicity and contiguity (Property 4, validates Req 4.2, 8.6)
-  - [deferred->Phase 4 (browser outbox persistence)] 5.4 Property test: Outbox order preservation and durable removal (Property 5, validates Req 3.5, 7.6, 8.10)
+  - [x] 5.4 Property test: Outbox order preservation and durable removal (Property 5, validates Req 3.5, 7.6, 8.10)
   - [x] 5.5 Property test: Idempotent submission with ownership (delivered in Phase 3: messaging.spec.ts duplicate/conflict/hijack tests)
   - [x] 5.6 Property test: Acknowledgement durability and idempotent retry (delivered in Phase 3: acks-sync.spec.ts)
   - [x] 5.7 Property test: Routing validity, disconnection resilience, recomputation determinism (Properties 8-10, validates Req 10.2, 10.3, 10.4)
@@ -239,91 +239,91 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 
 ### Phase 4: Frontend
 
-- [ ] 16. Frontend foundation
-  - [ ] 16.1 Dark command-centre design system
+- [x] 16. Frontend foundation
+  - [x] 16.1 Dark command-centre design system
     - Tailwind config with palette: bg `#0B0F14`, surface `#151C26`, accent `#FF7849`, emergency `#EF4444`, connected `#22C55E`; base components (`StateChip`, `PrototypeLabel`, `EmptyState`, `ErrorState`, `Modal`).
     - Verify: component tests render palette classes; `PrototypeLabel` present.
     - _Requirements: 13.4, 1.4_
 
-  - [ ] 16.2 Responsive navigation
+  - [x] 16.2 Responsive navigation
     - `NavSidebar` > 768 px, collapsible mobile menu ≤ 768 px, routes for Overview, Messages, SOS Centre, Network Map, Emergency Intelligence, Survival Simulator, Settings.
     - Verify: Testing Library tests at 767/768/769 px.
     - _Requirements: 13.1, 13.2, 13.3_
 
-  - [ ] 16.3 Socket client and IndexedDB stores
+  - [x] 16.3 Socket client and IndexedDB stores
     - Socket.IO client with `auth` field, backoff reconnection; `idb` stores: `identity` (per-origin), `messages`, `outbox` (`queue_order` key), `cursors`, `pending_acks`, `sos_acknowledgements`, `meta`; UUID v4 helper with non-secure-context fallback.
     - Verify: unit tests of store round-trips (fake-indexeddb) and UUID generation in non-secure mode.
     - _Requirements: 2.4, 7.1, 7.2, 8.1, 15.6_
 
-- [ ] 17. Registration and identity UI (P0)
-  - [ ] 17.1 Initial Registration form
+- [x] 17. Registration and identity UI (P0)
+  - [x] 17.1 Initial Registration form
     - Username input with client-side validation (empty/whitespace/ > 32 chars rejected), submit → deviceId + token persisted in IndexedDB scoped to Backend Instance origin.
     - Verify: component tests for validation and persistence.
     - _Requirements: 2.1, 2.2, 2.4, 2.10_
 
-  - [ ] 17.2 Reconnection bypass and reset offer
+  - [x] 17.2 Reconnection bypass and reset offer
     - Stored identity → skip form, authenticated reconnect; three consecutive `AUTH_INVALID` → offer to discard identity and restart registration; backend-address change switches instance scope.
     - Verify: tests simulating valid stored identity and repeated auth failures.
     - _Requirements: 2.5, 2.13, 2.12_
 
-- [ ] 18. Messaging UI (P0)
-  - [ ] 18.1 Channel and DM conversation views
+- [x] 18. Messaging UI (P0)
+  - [x] 18.1 Channel and DM conversation views
     - Conversation list, channel join, user-list click → DM via `streamIdFor('dm', …)`, messages rendered with sender, timestamp, status.
     - Verify: component tests with seeded messages.
     - _Requirements: 3.3, 4.4_
 
-  - [ ] 18.2 Composer with universal outbox persistence
+  - [x] 18.2 Composer with universal outbox persistence
     - Every composed message persisted to outbox as `queued` before transmission (online or offline); send triggers flush.
     - Verify: test composes offline and asserts outbox entry exists with `queue_order`.
     - _Requirements: 3.4, 7.5_
 
-  - [ ] 18.3 Status and per-recipient delivery rendering
+  - [x] 18.3 Status and per-recipient delivery rendering
     - `queued → sent → delivered/failed` transitions on events; channel/broadcast messages show delivered-count vs recipient-count.
     - Verify: component tests driving status events.
     - _Requirements: 3.3, 3.6, 3.8, 7.6_
 
-  - [ ]* 18.4 Safe-rendering component tests
+  - [x]* 18.4 Safe-rendering component tests
     - Generated content with angle brackets, `<script>` fragments, handler syntax renders as literal text, no executable HTML/JS, brackets preserved.
     - Verify: `npx vitest --run packages/frontend` safe-rendering suite.
     - _Requirements: 14.4_
 
-- [ ] 19. Synchronization and offline client (P0)
-  - [ ] 19.1 Cursor tracking and sync request
+- [x] 19. Synchronization and offline client (P0)
+  - [x] 19.1 Cursor tracking and sync request
     - Per-stream contiguous cursors in IndexedDB; on restore send `sync:request` with all cursors; history-baseline cursor set on new channel join.
     - Verify: unit tests using `advanceCursor` + store mocks.
     - _Requirements: 4.2, 8.2, 8.4_
 
-  - [ ] 19.2 Outbox flush in composition order
+  - [x] 19.2 Outbox flush in composition order
     - After authenticated reconnect and SOS subscription (before flush), submit queued messages in `queue_order`, awaiting each durable ack; remove entry only after ack; `failed` on permanent rejection; duplicates acknowledged but not re-rendered.
     - Verify: integration test with two devices and deliberate duplicate submission.
     - _Requirements: 3.5, 3.6, 8.5, 8.9, 8.10_
 
-  - [ ] 19.3 Pending recipient acknowledgements
+  - [x] 19.3 Pending recipient acknowledgements
     - Persist `pending_acks` before sending `ack:received`; retry on every reconnection until confirmed.
     - Verify: test killing the connection between persist and send.
     - _Requirements: 7.8, 8.6, 8.7_
 
-  - [ ] 19.4 Live merge receive buffer
+  - [x] 19.4 Live merge receive buffer
     - Per-stream buffer keyed by sequence holding live messages during in-flight sync; merge via `mergeSyncBatch`; no skip or double render.
     - Verify: unit test interleaving live arrivals with a sync batch.
     - _Requirements: 8.11_
 
-- [ ] 20. Overview dashboard (P0)
+- [x] 20. Overview dashboard (P0)
   - Live statistics (connected devices, channels, session messages, SOS count) updating within 1 s of events; separate Local Server Connectivity (probe-driven, Connected/Emergency colours) and Internet Availability (informational, default unknown/unverified, no external requests) indicators; Experimental Prototype Label.
   - Verify: component tests with mocked socket events.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 15.7_
 
-- [ ] 21. SOS Centre (P0)
+- [x] 21. SOS Centre (P0)
   - Alert list ordered by sequence, prominent persistent emergency-colour alert with severity/sender/timestamp, unacknowledged badge for `critical`/`life-threatening`, human acknowledgement action, SOS persist-to-IndexedDB before display.
   - Verify: component tests with ordered/unordered and duplicate SOS inputs.
   - _Requirements: 6.5, 6.6, 6.7, 18.2, 18.3_
 
-- [ ] 22. Settings (P0)
+- [x] 22. Settings (P0)
   - Username edit (authenticated), backend address change (instance-scoped identity/history switch), identity reset (clear identity + history → registration), version and prototype label display.
   - Verify: component tests with mocked stores.
   - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-- [ ] 23. Checkpoint - Frontend complete
+- [x] 23. Checkpoint - Frontend complete
   - Ensure all frontend component and integration tests pass, ask the user if questions arise.
 
 ---
@@ -530,3 +530,10 @@ Implementation language: **TypeScript** (per the design document's explicit stac
   ]
 }
 ```
+
+
+## Codex continuation record — December 3, 2026
+
+Kiro completed and verified Phases 1–3 and left an uncommitted, incomplete Phase 4 frontend draft. Codex continued that draft after the owner reported exhausted Kiro credits. Phase 4 tasks 16–23 and deferred Property 5/task 5.4 are marked complete only after build, typecheck, lint and 185 automated tests passed (32 frontend; 153 shared/backend), plus production Chrome registration, persistence, SOS and responsive-breakpoint checks. Phase 5 was not started. Existing historical completion markers outside this scope are preserved.
+
+See `docs/phase4-codex-transition.md` for the evidence-based handoff boundary, original-source archive, actual backend-contract differences, verification results, limitations and manual testing instructions. This record attributes the continuation honestly; it does not imply Kiro performed Codex's work.

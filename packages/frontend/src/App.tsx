@@ -1,27 +1,36 @@
+import { useEffect, useState } from "react";
+import { AppProvider, useApp } from "./state/store.js";
+import { AppShell, PAGES, type PageId } from "./components/AppShell.js";
+import { ErrorState, PrototypeLabel } from "./components/ui.js";
+import { RegisterScreen } from "./pages/Register.js";
+import { Overview } from "./pages/Overview.js";
+import { Messages } from "./pages/Messages.js";
+import { SosCentre } from "./pages/SosCentre.js";
+import { Settings } from "./pages/Settings.js";
+import { NetworkMapPlaceholder, EmergencyIntelligencePlaceholder, SurvivalSimulatorPlaceholder } from "./pages/Placeholders.js";
+
+function currentPage(): PageId {
+  const id = window.location.hash.slice(1);
+  return PAGES.find((p) => p.id === id)?.id ?? "overview";
+}
+
+export function Application() {
+  const { phase, identity, error } = useApp();
+  const [page, setPage] = useState<PageId>(currentPage);
+  useEffect(() => {
+    const change = () => setPage(currentPage());
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  if (phase === "booting") return <main className="min-h-screen bg-base p-8 text-slate-200">Loading local records… <PrototypeLabel /></main>;
+  if ((!identity || phase === "auth-failed") && page !== "settings") return <><RegisterScreen /><a className="fixed bottom-4 right-4 text-primary" href="#settings">Backend settings</a></>;
+  const views = { overview: <Overview />, messages: <Messages />, sos: <SosCentre />, settings: <Settings />, "network-map": <NetworkMapPlaceholder />, intelligence: <EmergencyIntelligencePlaceholder />, simulator: <SurvivalSimulatorPlaceholder /> };
+  return <AppShell page={page} onNavigate={(id) => { window.location.hash = id; setPage(id); }}>
+    {error && <ErrorState message={error} />}
+    {views[page]}
+  </AppShell>;
+}
+
 export default function App() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-base text-slate-200">
-      <div className="w-full max-w-2xl rounded-lg border border-slate-800 bg-surface p-8 shadow-lg">
-        <p className="mb-2 text-xs uppercase tracking-[0.3em] text-primary">
-          Emergency Command Centre
-        </p>
-        <h1 className="mb-3 font-mono text-4xl font-bold text-slate-100">
-          DEADNET
-        </h1>
-        <p className="mb-6 text-sm text-slate-400">
-          When the world goes offline, humanity stays connected.
-        </p>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-connected" />
-          <span className="text-slate-400">
-            Backend: <a className="text-primary hover:underline" href="/api/health" rel="noreferrer">health check</a>
-          </span>
-        </div>
-        <p className="mt-6 border-t border-slate-800 pt-4 text-[10px] leading-relaxed text-slate-500">
-          EXPERIMENTAL PROTOTYPE — not a certified emergency communication
-          system. Phase 1 scaffold.
-        </p>
-      </div>
-    </main>
-  );
+  return <AppProvider><Application /></AppProvider>;
 }
