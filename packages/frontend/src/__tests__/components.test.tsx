@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import fc from "fast-check";
 import type { AppStore, SosAlert } from "../state/store.js";
 import { AppShell } from "../components/AppShell.js";
@@ -22,7 +22,7 @@ function setup(overrides: Partial<AppStore> = {}) {
   state.current = {
     phase: "connected", error: null, serverReachable: true, sessionMessages: 0, presenceStatus: "ready", presenceError: null, backendUrl: "http://localhost:4000", identity: { deviceId: "device01", token: "secret", username: "One", registeredAt: new Date().toISOString(), authFailures: 0 },
     messages: new Map(), channels: [{ channelId: "general", name: "general", joined: true, isDefault: true, memberCount: 2, description: "" }], devices: [{ deviceId: "device02", username: "Two", connected: true }], sosAlerts: [], stats: null, outbox: [], username: "One", browserOnline: true,
-    setBackendUrl: noop, register: noop, resetIdentity: vi.fn(async () => {}), composeMessage: noop, composeSos: noop, retryOutboxEntry: noop, removeOutboxEntry: noop, acknowledgeSos: noop, refreshDevices: noop, refreshChannels: noop, refreshStats: noop, joinChannel: noop, createChannel: noop, changeUsername: noop, ...overrides,
+    setBackendUrl: noop, register: noop, resetIdentity: vi.fn(async () => {}), composeMessage: noop, composeSos: noop, retryOutboxEntry: noop, removeOutboxEntry: noop, acknowledgeSos: noop, refreshDevices: noop, refreshChannels: noop, refreshStats: noop, joinChannel: noop, leaveChannel: noop, createChannel: noop, changeUsername: noop, ...overrides,
   };
   return state.current;
 }
@@ -120,4 +120,20 @@ describe("command centre UI", () => {
     expect(screen.getByRole("alert").textContent).toContain("message 1");
     expect(state.current.refreshStats).toHaveBeenCalled();
   });
+});
+
+
+it.each(["message", "sos"])("preserves a newer %s draft when an earlier send finishes", async (kind) => {
+  let resolve!: () => void;
+  const pending = vi.fn(() => new Promise<void>((done) => { resolve = done; }));
+  setup(kind === "message" ? { composeMessage: pending } : { composeSos: pending });
+  render(kind === "message" ? <Messages /> : <SosCentre />);
+  const composer = screen.getByRole("textbox");
+  fireEvent.change(composer, { target: { value: "First draft" } });
+  fireEvent.click(screen.getByRole("button", { name: kind === "message" ? "Send" : "Send SOS broadcast" }));
+  if (kind === "sos") fireEvent.click(screen.getByRole("button", { name: "Confirm and send" }));
+  expect(pending).toHaveBeenCalledTimes(1);
+  fireEvent.change(composer, { target: { value: "Next draft while awaiting confirmation" } });
+  await act(async () => { resolve(); });
+  expect((composer as HTMLTextAreaElement).value).toBe("Next draft while awaiting confirmation");
 });

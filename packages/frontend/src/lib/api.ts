@@ -128,6 +128,9 @@ export const api = {
       token,
     }),
 
+  leaveChannel: (baseUrl: string, token: string, channelId: string) =>
+    request<{ ok: boolean }>(baseUrl, `/api/channels/${channelId}/leave`, { method: "POST", token }),
+
   channelHistory: (
     baseUrl: string,
     token: string,

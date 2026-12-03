@@ -13,7 +13,6 @@ import {
 } from "@deadnet/shared";
 import type { Authenticator } from "../auth.js";
 import type { DeadnetDatabase, DeviceRow } from "../db/database.js";
-import { rowToMessage } from "../db/database.js";
 import type { RateLimiter } from "../limiter.js";
 import type { PresenceTracker } from "../presence.js";
 
@@ -28,6 +27,7 @@ export interface RequestScope {
   host: string;
   port: number;
   channelCreated: (channelId: string, name: string) => void;
+  membershipChanged: (deviceId: string, channelId: string, joined: boolean) => void;
 }
 
 export function apiError(
@@ -151,6 +151,7 @@ export function createApiRouter(scope: RequestScope): Router {
     const channelId = `ch${randomBytes(6).toString("hex")}`;
     const channel = scope.db.createChannel(channelId, parsed.data.name, parsed.data.description);
     scope.db.joinChannel(deviceOf(req).device_id, channelId);
+    scope.membershipChanged(deviceOf(req).device_id, channelId, true);
     scope.channelCreated(channelId, channel.name);
     res.status(201).json({ channelId: channel.channel_id, name: channel.name });
   });
@@ -162,6 +163,7 @@ export function createApiRouter(scope: RequestScope): Router {
       return;
     }
     scope.db.joinChannel(deviceOf(req).device_id, channelId!);
+    scope.membershipChanged(deviceOf(req).device_id, channelId!, true);
     res.json({ ok: true });
   });
 
@@ -172,6 +174,7 @@ export function createApiRouter(scope: RequestScope): Router {
       return;
     }
     scope.db.leaveChannel(deviceOf(req).device_id, channelId!);
+    scope.membershipChanged(deviceOf(req).device_id, channelId!, false);
     res.json({ ok: true });
   });
 
@@ -201,7 +204,7 @@ export function createApiRouter(scope: RequestScope): Router {
       streamId: `channel:${channelId}`,
       watermark,
       hasMore,
-      messages: messages.map(rowToMessage),
+      messages: messages.map((message) => scope.db.clientMessage(message, deviceId)),
     });
   });
 
@@ -218,7 +221,7 @@ export function createApiRouter(scope: RequestScope): Router {
     const limit = Math.min(Math.max(Number(req.query.limit ?? 100) || 100, 1), 200);
     const watermark = scope.db.currentWatermark(streamId);
     const { messages, hasMore } = scope.db.messagesAfter(streamId, after, watermark, limit);
-    res.json({ streamId, watermark, hasMore, messages: messages.map(rowToMessage) });
+    res.json({ streamId, watermark, hasMore, messages: messages.map((message) => scope.db.clientMessage(message, deviceId)) });
   });
 
   /* Devices and presence (no secrets in public payloads, Requirement 9.5). */

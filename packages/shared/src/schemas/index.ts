@@ -53,7 +53,7 @@ const messageContentSchema = z
 
 /** Total serialized payload must stay within the 4 KB budget. */
 export function payloadWithinLimit(payload: unknown): boolean {
-  const size = JSON.stringify(payload)?.length ?? 0;
+  const size = new TextEncoder().encode(JSON.stringify(payload) ?? "").byteLength;
   return size <= LIMITS.payloadBytes;
 }
 

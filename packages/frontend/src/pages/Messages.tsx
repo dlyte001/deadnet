@@ -27,7 +27,7 @@ export function Messages() {
     messages,
     identity,
     composeMessage,
-    joinChannel,
+    joinChannel, leaveChannel,
     createChannel,
     outbox,
     retryOutboxEntry,
@@ -78,11 +78,12 @@ export function Messages() {
     if (!selected || draft.trim().length === 0) return;
     const content = draft.trim();
     setSendError(null);
+    if (selected.type === "channel" && !channels.find((c) => c.channelId === selected.channelId)?.joined) { setSendError("Join this channel before sending."); return; }
     try { await composeMessage(
       selected.streamId,
       selected.type === "dm" ? "dm" : "channel",
       content,
-    ); setDraft(""); } catch (err) { setSendError((err as Error).message); }
+    ); setDraft((current) => current === draft ? "" : current); } catch (err) { setSendError((err as Error).message); }
   }
 
   return (
@@ -117,7 +118,7 @@ export function Messages() {
                   ) : (
                     <Users aria-hidden className="h-3.5 w-3.5 shrink-0" />
                   )}
-                  <span className="truncate">
+                  <span className="truncate" title={conversation.name}>
                     {conversation.type === "dm"
                       ? `${conversation.name} (direct)`
                       : conversation.name}
@@ -133,24 +134,27 @@ export function Messages() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded border border-slate-800 bg-surface">
         {selected ? (
           <>
-            <header className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
-              <div className="flex items-center gap-2 text-sm">
+            <header className="flex flex-wrap gap-2 items-center justify-between border-b border-slate-800 px-4 py-2">
+              <div className="min-w-0 flex flex-wrap items-center gap-2 text-sm">
                 {selected.type === "channel" ? (
                   <Hash aria-hidden className="h-4 w-4 text-primary" />
                 ) : (
                   <Users aria-hidden className="h-4 w-4 text-primary" />
                 )}
                 <span className="font-semibold text-slate-200">{selected.name}</span>
-                <span className="font-mono text-[10px] text-slate-600">
+                <span className="break-all font-mono text-[10px] text-slate-600">
                   {selected.streamId}
                 </span>
               </div>
               {selected.type === "channel" &&
                 !channels.find((c) => c.channelId === selected.channelId)?.joined && (
-                  <Button variant="connected" onClick={() => void joinChannel(selected.channelId)}>
+                  <Button variant="connected" onClick={() => void joinChannel(selected.channelId).catch((err: Error) => setSendError(err.message))}>
                     Join channel
                   </Button>
                 )}
+              {selected.type === "channel" && channels.find((c) => c.channelId === selected.channelId)?.joined && (
+                <Button variant="ghost" onClick={() => void leaveChannel(selected.channelId).catch((err: Error) => setSendError(err.message))}>Leave channel</Button>
+              )}
             </header>
 
             <div
@@ -180,7 +184,7 @@ export function Messages() {
                   }
                 />
               ))}
-              {queuedEntries.map((entry) => (
+              {queuedEntries.filter((entry) => !history.some((message) => message.id === entry.id)).map((entry) => (
                 <MessageRow
                   key={`outbox-${entry.id}`}
                   sender={identity?.username ?? ""}
@@ -296,7 +300,7 @@ export function MessageRow({
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[85%] rounded-lg border px-3 py-2 ${
+        className={`min-w-0 max-w-[85%] rounded-lg border px-3 py-2 ${
           mine
             ? "border-primary/30 bg-primary/5"
             : "border-slate-700 bg-base"
@@ -304,7 +308,7 @@ export function MessageRow({
       >
         <div className="mb-0.5 flex items-center gap-2 text-[10px] text-slate-500">
           <span className="font-mono text-primary">{sender}</span>
-          <span>{new Date(timestamp).toLocaleTimeString()}</span>
+          <time dateTime={timestamp} title={new Date(timestamp).toLocaleString()}>{new Date(timestamp).toLocaleTimeString()}</time>
           {!(status === "delivered" && recipientCount !== undefined) && <StateChip status={status} />}
           {mine && recipientCount !== undefined && (
             <span className="font-mono">

@@ -2,7 +2,7 @@
  * Phase 5 / Phase 8 placeholders. Clearly labeled, never fabricated.
  */
 import { Construction, Map as MapIcon, Radiation } from "lucide-react";
-import { Card, EmptyState, PrototypeLabel } from "../components/ui.js";
+import { Card, EmptyState } from "../components/ui.js";
 
 export function NetworkMapPlaceholder() {
   return (
@@ -52,12 +52,11 @@ export function EmergencyIntelligencePlaceholder() {
           <Construction aria-hidden className="h-5 w-5 text-primary" />
           EMERGENCY INTELLIGENCE
         </h1>
-        <PhaseTag phase="Phase 8 (P1)" />
-        <PrototypeLabel />
+        <PhaseTag phase="Optional · unavailable" />
       </div>
       <Card>
         <EmptyState
-          message="Advisory emergency report classification arrives in Phase 8."
+          message="Advisory emergency classification is unavailable in this prototype. SOS works independently."
           hint="Classification is advisory only, never auto-downgrades SOS severity, and Ollama stays outside the critical SOS path."
         />
       </Card>

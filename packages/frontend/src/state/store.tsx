@@ -14,7 +14,7 @@ import {
 } from "react";
 import type { Socket } from "socket.io-client";
 import type { Message, SosBroadcast, StreamId } from "@deadnet/shared";
-import { SOS_GLOBAL_STREAM } from "@deadnet/shared";
+import { SOS_GLOBAL_STREAM, mergeDeliveryState } from "@deadnet/shared";
 import { api, type ChannelSummary, type DeviceSummary, type StatsResponse } from "../lib/api.js";
 import {
   clearInstanceData,
@@ -72,6 +72,7 @@ export interface AppStore {
   refreshChannels: () => Promise<void>;
   refreshStats: () => Promise<void>;
   joinChannel: (channelId: string) => Promise<void>;
+  leaveChannel: (channelId: string) => Promise<void>;
   createChannel: (name: string, description: string) => Promise<void>;
   changeUsername: (username: string) => Promise<void>;
 }
@@ -116,7 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       for (const message of incoming) {
         const list = next.get(message.streamId) ?? [];
         const prior = list.find((m) => m.id === message.id);
-        next.set(message.streamId, [...list.filter((m) => m.id !== message.id), prior?.status === "delivered" ? prior : message]);
+        next.set(message.streamId, [...list.filter((m) => m.id !== message.id), mergeDeliveryState(prior, message)]);
       }
       for (const [streamId, list] of next) {
         next.set(
@@ -245,7 +246,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         await sync.synchronize();
         await outboxEngine.flush(socket, device.deviceId);
         for (const pending of await db.getAll("sos_acknowledgements")) {
-          await emitWithAck(socket, "sos:acknowledge", { broadcastId: pending.broadcastId });
+          if (pending.confirmed !== false) continue;
+          const result = await emitWithAck<{ ok?: boolean }>(socket, "sos:acknowledge", { broadcastId: pending.broadcastId });
+          if (result.ok) {
+            await db.put("sos_acknowledgements", { ...pending, confirmed: true });
+            const alert = await db.get("sos_broadcasts", pending.broadcastId);
+            if (alert) await db.put("sos_broadcasts", { ...alert, humanAcknowledgedByMe: true });
+            setSosAlerts((previous) => previous.map((alert) => alert.id === pending.broadcastId ? { ...alert, humanAcknowledgedByMe: true, acknowledged: true } : alert));
+          }
         }
         await Promise.all([refreshChannels(), refreshDevices(), refreshStats()]);
       } catch (err) { setError((err as Error).message); }
@@ -268,7 +276,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     socket.on("message:status", (status: MessageStatusEvent) => {
       void (async () => {
         const previous = await db.get("messages", status.id);
-        if (previous) await db.put("messages", { ...previous, status: "delivered", deliveredCount: status.deliveredCount, recipientCount: status.recipientCount });
+        if (previous) await db.put("messages", mergeDeliveryState(previous, { ...previous, status: "delivered", deliveredCount: status.deliveredCount, recipientCount: status.recipientCount }));
       })();
       setMessages((prev) => {
         const next = new Map(prev);
@@ -277,12 +285,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           status.streamId,
           list.map((m) =>
             m.id === status.id
-              ? {
-                  ...m,
-                  status: "delivered",
-                  deliveredCount: status.deliveredCount,
-                  recipientCount: status.recipientCount,
-                } as Message & { deliveredCount: number; recipientCount: number }
+              ? mergeDeliveryState(m, { ...m, status: "delivered", deliveredCount: status.deliveredCount, recipientCount: status.recipientCount })
               : m,
           ),
         );
@@ -368,7 +371,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addSosAlert = useCallback(async (alert: SosAlert, db: Awaited<ReturnType<typeof openDeadnetDb>>) => {
     const existing = await db.get("sos_broadcasts", alert.id);
     const humanAck = await db.get("sos_acknowledgements", alert.id);
-    const saved = { ...alert, ...existing, humanAcknowledgedByMe: Boolean(humanAck) || (existing as SosAlert | undefined)?.humanAcknowledgedByMe || false } as SosAlert;
+    const saved = { ...alert, ...existing, humanAcknowledgedByMe: Boolean(humanAck && humanAck.confirmed !== false) || (existing as SosAlert | undefined)?.humanAcknowledgedByMe || false } as SosAlert;
     await db.put("sos_broadcasts", saved);
     if (backendRef.current !== backendUrl) return;
     setSosAlerts((prev) => [...prev.filter((a) => a.id !== saved.id), saved].sort((a, b) => a.sequenceNumber - b.sequenceNumber));
@@ -571,9 +574,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await db.put("sos_acknowledgements", {
       broadcastId,
       acknowledgedAt: new Date().toISOString(),
+      confirmed: false,
     });
-    const result = await emitWithAck<{ ok?: boolean; error?: { message: string } }>(socket, "sos:acknowledge", { broadcastId });
+    let result: { ok?: boolean; error?: { message: string } };
+    try { result = await emitWithAck(socket, "sos:acknowledge", { broadcastId }); }
+    catch { setError("Human acknowledgement is pending server confirmation; it will retry after reconnection."); return; }
     if (!result.ok) { setError(result.error?.message ?? "SOS acknowledgement failed"); return; }
+    const pending = await db.get("sos_acknowledgements", broadcastId);
+    if (pending) await db.put("sos_acknowledgements", { ...pending, confirmed: true });
     const alert = await db.get("sos_broadcasts", broadcastId);
     if (alert) await db.put("sos_broadcasts", { ...alert, humanAcknowledgedByMe: true } as SosAlert);
     setSosAlerts((prev) =>
@@ -587,8 +595,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const token = apiToken();
     if (!token) return;
     await api.joinChannel(backendUrl, token, channelId);
-    // Backend REST join updates membership; reconnect refreshes Socket.IO rooms.
-    socketRef.current?.disconnect().connect();
+    // Backend updates every authenticated tab's stream rooms atomically with membership.
+    await refreshChannels();
+  }, [backendUrl, refreshChannels]);
+
+  const leaveChannel = useCallback(async (channelId: string) => {
+    const token = apiToken();
+    if (!token) return;
+    await api.leaveChannel(backendUrl, token, channelId);
     await refreshChannels();
   }, [backendUrl, refreshChannels]);
 
@@ -596,7 +610,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const token = apiToken();
     if (!token) return;
     await api.createChannel(backendUrl, token, name, description);
-    socketRef.current?.disconnect().connect();
     await refreshChannels();
   }, [backendUrl, refreshChannels]);
 
@@ -634,7 +647,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     refreshDevices,
     refreshChannels,
     refreshStats,
-    joinChannel,
+    joinChannel, leaveChannel,
     createChannel,
     changeUsername,
   }), [phase, error, serverReachable, sessionMessages, backendUrl, identity, messages, channels, devices, presenceStatus, presenceError, sosAlerts, stats, outbox, browserOnline]);

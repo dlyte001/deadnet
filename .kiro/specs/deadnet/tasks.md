@@ -358,43 +358,43 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 
 ### Phase 6: Integration and Verification
 
-- [ ] 27. End-to-end integration tests (P0 verification of the whole system; these are the acceptance tests for the MVP)
-  - [ ] 27.1 Two-device LAN communication
+- [x] 27. End-to-end integration tests (P0 verification of the whole system; these are the acceptance tests for the MVP)
+  - [x] 27.1 Two-device LAN communication
     - Two simulated browser clients against an ephemeral SQLite backend: registration, channel messaging, DM, delivery within 500 ms test conditions.
     - _Requirements: 3.1, 3.2, 19.1_
 
-  - [ ] 27.2 Offline queuing
+  - [x] 27.2 Offline queuing
     - Compose while backend unreachable → outbox `queued` → backend restored → flush in order → `sent`.
     - _Requirements: 3.4, 3.5, 7.5, 15.5_
 
-  - [ ] 27.3 Reconnection and gap recovery
+  - [x] 27.3 Reconnection and gap recovery
     - Disconnect mid-conversation, reconnect, sync by cursor, no gaps, no unauthorized streams, live merge of in-flight messages.
     - _Requirements: 8.1, 8.2, 8.3, 8.11_
 
-  - [ ] 27.4 Duplicate message handling
+  - [x] 27.4 Duplicate message handling
     - Duplicate submissions and duplicate deliveries render exactly once; duplicates still acknowledged.
     - _Requirements: 8.4, 8.5, 8.8_
 
-  - [ ] 27.5 SOS delivery and human acknowledgement
+  - [x] 27.5 SOS delivery and human acknowledgement
     - SOS persisted before distribution, rendered once, ordered by sequence, acknowledged, badge count updates.
     - _Requirements: 6.3, 6.4, 6.5, 6.7, 18.1, 18.2, 18.5_
 
-  - [ ] 27.6 Direct-message authorization
+  - [x] 27.6 Direct-message authorization
     - Third device cannot read or sync another pair's DM stream.
     - _Requirements: 5.1, 5.2, 8.12_
 
-  - [ ] 27.7 Server restart persistence
+  - [x] 27.7 Server restart persistence
     - Kill and restart backend; channels, devices, history, `stream_state`, SOS history restored; clients re-synchronize.
     - _Requirements: 7.4, 8.2_
 
-  - [ ] 27.8 Responsive interface verification
+  - [x] 27.8 Responsive interface verification
     - Automated 768 px breakpoint checks across all seven pages; offline state keeps composition usable.
     - _Requirements: 13.1, 13.2, 13.3, 15.5_
 
   - All: run via `npm test -- --run`; no network access; non-zero exit on failure.
   - _Requirements: 17.1, 17.2, 17.4_
 
-- [ ] 28. Checkpoint - MVP verified
+- [x] 28. Checkpoint - MVP verified
   - Ensure the full integration suite passes end-to-end, ask the user if questions arise.
 
 ---
@@ -544,3 +544,10 @@ See `docs/phase4-codex-transition.md` for the evidence-based handoff boundary, o
 Following approval of Phase 4 at commit `1d22c53`, Codex implemented and verified Tasks 24–26. The live React Flow map uses authenticated presence and server-mediated links; the isolated simulator reuses Shared BFS with six-node normal, relay-failure and partition demonstrations. Build, typecheck, lint and 213 tests pass (all original 185 plus 28 Phase 5 tests); npm audit reports zero vulnerabilities. Production Chrome verifies real multi-tab presence, both graph controls, all three scenarios, in-flight rerouting, mobile/reduced-motion behavior and unchanged real-message stores. Screenshots and results are preserved under `docs/evidence/phase5/`; implementation details and demonstration instructions are in `docs/phase5-completion.md`.
 
 This continuation stops at Checkpoint 26. No later-phase tasks were marked complete.
+
+
+## Phase 6 Codex verification — December 3, 2026
+
+Following owner approval through Phase 5 commit `6763fd8`, Codex completed and verified Tasks 27.1–27.8 and the automated acceptance boundary at Checkpoint 28. All 213 existing tests remain, with 10 focused regressions added (223 passing tests in 26 files). Build, typecheck, lint, dependency audit (zero vulnerabilities) and whitespace checks pass. The production Chrome runner verifies three isolated authenticated browser contexts, actual transport loss/backend process kill and restart, durable queue/receipt recovery, DM and membership authorization, all SOS levels, human confirmation, SQLite rollback, security boundaries, 28 page/viewport combinations and simulator isolation. Source, results and screenshots are linked from `docs/phase6-completion.md` and `docs/evidence/phase6/`.
+
+Task 27.1 uses the specified simulated browser clients against an isolated local backend. **Physical two-device Wi-Fi testing has NOT been performed by the owner**; its checklist remains unchecked in the completion report. Cold offline reload is unsupported without a service worker. Checkpoint 28 records automated MVP acceptance, not physical LAN sign-off or public deployment readiness. No Phase 7 or Phase 8 task is marked complete by this continuation. Existing Kiro specifications, steering, hooks, archives and prior evidence are preserved.

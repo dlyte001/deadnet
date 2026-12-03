@@ -35,4 +35,4 @@ export function originScope(origin: string): string {
   return encodeURIComponent(new URL(origin).origin);
 }
 
-export const APP_VERSION = "0.1.0-phase4";
+export const APP_VERSION = "0.1.0";

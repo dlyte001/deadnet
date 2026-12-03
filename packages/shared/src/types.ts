@@ -89,6 +89,8 @@ export interface Message {
   serverTimestamp: string | null;
   severity: SeverityLevel | "unknown";
   /** Durable device delivery counts when supplied to the sender. */
+  /** False for historical messages where this device was not an intended recipient. */
+  receiptRequired?: boolean;
   deliveredCount?: number;
   recipientCount?: number;
 }

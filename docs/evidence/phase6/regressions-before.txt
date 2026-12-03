@@ -1,0 +1,55 @@
+
+> deadnet@0.1.0 test
+> vitest --run packages/backend/src/__tests__/phase6-reliability.spec.ts
+
+
+ RUN  v5.1.2 /home/dlyte/Projects/deadnet
+
+ ❯ packages/backend/src/__tests__/phase6-reliability.spec.ts (4 tests | 3 failed) 393ms
+   × repairs sender delivery counts through sync even when its history cursor is already current 256ms
+   × rejects SOS identifier reuse across message kinds or severity changes 44ms
+   × rejects multibyte submissions over the 4096-byte application budget 27ms
+   ✓ does not leak another pair's receipt snapshot or message content 61ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/backend/src/__tests__/phase6-reliability.spec.ts > repairs sender delivery counts through sync even when its history cursor is already current
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ packages/backend/src/__tests__/phase6-reliability.spec.ts:15:39
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/backend/src/__tests__/phase6-reliability.spec.ts > rejects SOS identifier reuse across message kinds or severity changes
+AssertionError: expected undefined to be 'ID_CONFLICT' // Object.is equality
+
+- Expected:
+"ID_CONFLICT"
+
++ Received:
+undefined
+
+ ❯ packages/backend/src/__tests__/phase6-reliability.spec.ts:22:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/backend/src/__tests__/phase6-reliability.spec.ts > rejects multibyte submissions over the 4096-byte application budget
+AssertionError: expected undefined to be 'VALIDATION_ERROR' // Object.is equality
+
+- Expected:
+"VALIDATION_ERROR"
+
++ Received:
+undefined
+
+ ❯ packages/backend/src/__tests__/phase6-reliability.spec.ts:31:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  02:14:09
+   Duration  1.72s (import 52%, tests 32%, transform 14%, setup 2%, worker 1%)

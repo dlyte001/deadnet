@@ -10,7 +10,6 @@ import {
   Card,
   Field,
   Modal,
-  PrototypeLabel,
   StatusDot,
   TextInput,
 } from "../components/ui.js";
@@ -78,7 +77,6 @@ export function Settings() {
         <h1 className="font-mono text-xl font-bold tracking-widest text-slate-100">
           SETTINGS
         </h1>
-        <PrototypeLabel />
       </div>
 
       <Card title="Identity">

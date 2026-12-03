@@ -33,7 +33,7 @@ export const PAGES: Array<{ id: PageId; label: string; icon: typeof Activity; ph
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "sos", label: "SOS Centre", icon: HeartPulse },
   { id: "network-map", label: "Network Map", icon: MapIcon },
-  { id: "intelligence", label: "Emergency Intelligence", icon: Brain, phase: "Phase 8" },
+  { id: "intelligence", label: "Emergency Intelligence", icon: Brain, phase: "Unavailable" },
   { id: "simulator", label: "Survival Simulator", icon: Radiation },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
@@ -98,9 +98,6 @@ export function AppShell({
           </div>
         </div>
         <div className="flex-1 overflow-y-auto p-3">{nav}</div>
-        <div className="border-t border-slate-800 p-3">
-          <PrototypeLabel />
-        </div>
       </aside>
 
       {/* Mobile navigation */}

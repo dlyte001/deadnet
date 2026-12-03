@@ -377,6 +377,30 @@ export class DeadnetDatabase {
     return { messages: rows.slice(0, limit), hasMore };
   }
 
+  /** Sender-only receipt repair for messages already covered by a history cursor. */
+  deliverySnapshot(deviceId: string, streamId: string, through: number) {
+    return (this.db.prepare(`SELECT m.id, m.stream_id, COUNT(d.recipient_id) AS recipientCount,
+      COALESCE(SUM(d.acknowledged_at IS NOT NULL), 0) AS deliveredCount
+      FROM messages m LEFT JOIN delivery_records d ON d.message_id = m.id
+      WHERE m.sender_id = ? AND m.stream_id = ? AND m.sequence_number <= ?
+      GROUP BY m.id ORDER BY m.sequence_number`).all(deviceId, streamId, through) as Array<{ id: string; stream_id: string; recipientCount: number; deliveredCount: number }>).map((row) => ({
+        id: row.id, streamId: row.stream_id, recipientCount: row.recipientCount,
+        deliveredCount: row.deliveredCount, status: row.deliveredCount > 0 ? "delivered" as const : "sent" as const,
+      }));
+  }
+
+  clientMessage(row: MessageRow, viewerId: string): Message {
+    const message = rowToMessage(row);
+    message.receiptRequired = Boolean(this.getDeliveryRecord(row.id, viewerId));
+    if (row.sender_id === viewerId) {
+      const counts = this.deliveryCounts(row.id);
+      message.deliveredCount = counts.delivered;
+      message.recipientCount = counts.total;
+      if (counts.delivered > 0) message.status = "delivered";
+    }
+    return message;
+  }
+
   dmStreamsFor(deviceId: string): string[] {
     return (
       this.db

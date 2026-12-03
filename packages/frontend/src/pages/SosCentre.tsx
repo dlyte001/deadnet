@@ -12,7 +12,6 @@ import {
   ErrorState,
   Field,
   Modal,
-  PrototypeLabel,
   StateChip,
 } from "../components/ui.js";
 
@@ -38,7 +37,7 @@ export function SosCentre() {
 
   async function onConfirmed() {
     setConfirmOpen(false);
-    try { await composeSos(content.trim(), severity); setContent(""); setError(null); }
+    try { await composeSos(content.trim(), severity); setContent((current) => current === content ? "" : current); setError(null); }
     catch (err) { setError((err as Error).message); }
   }
 
@@ -49,7 +48,6 @@ export function SosCentre() {
           <HeartPulse aria-hidden className="h-5 w-5 text-emergency" />
           SOS CENTRE
         </h1>
-        <PrototypeLabel />
         {unacknowledged.length > 0 && (
           <span className="rounded-full border border-emergency/50 bg-emergency/10 px-2 py-0.5 font-mono text-xs text-emergency">
             {unacknowledged.length} unacknowledged critical alert

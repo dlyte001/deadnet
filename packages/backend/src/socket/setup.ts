@@ -18,7 +18,7 @@ import {
   type Message,
 } from "@deadnet/shared";
 import type { Authenticator } from "../auth.js";
-import { rowToMessage, type DeadnetDatabase, type DeviceRow } from "../db/database.js";
+import { type DeadnetDatabase, type DeviceRow } from "../db/database.js";
 import { channelStreamId, dmStreamId } from "@deadnet/shared";
 import type { RateLimiter } from "../limiter.js";
 import type { PresenceTracker } from "../presence.js";
@@ -268,7 +268,10 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
       const existing = full.db.getMessage(data.id);
       if (existing) {
         const sameSender = existing.sender_id === deviceId;
-        const samePayload = existing.content === data.content;
+        const previousSos = full.db.getSosBroadcast(data.id);
+        const samePayload = existing.kind === "sos" && existing.stream_id === SOS_GLOBAL_STREAM &&
+          existing.content === data.content && existing.severity === data.severity &&
+          previousSos?.manual_severity === (data.manualOverride ? data.severity : data.manualSeverity);
         if (sameSender && samePayload) {
           respond({
             id: existing.id,
@@ -446,7 +449,8 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
           authorized: true,
           watermark,
           hasMore,
-          messages: messages.map(rowToMessage),
+          messages: messages.map((message) => full.db.clientMessage(message, deviceId)),
+          statuses: full.db.deliverySnapshot(deviceId, streamId, Math.min(cursor, watermark)),
         };
       });
 

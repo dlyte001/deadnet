@@ -49,7 +49,7 @@ export function Button({
 }) {
   const styles: Record<ButtonVariant, string> = {
     primary: "bg-primary text-[#0B0F14] hover:brightness-110 disabled:opacity-50",
-    danger: "bg-emergency text-white hover:brightness-110 disabled:opacity-50",
+    danger: "bg-emergency text-[#0B0F14] hover:brightness-110 disabled:opacity-50",
     ghost: "border border-slate-700 text-slate-300 hover:bg-slate-800 disabled:opacity-50",
     connected: "bg-connected text-[#0B0F14] hover:brightness-110 disabled:opacity-50",
   };

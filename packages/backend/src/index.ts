@@ -1,8 +1,10 @@
-import { existsSync } from "node:fs";
+import { dirname } from "node:path";
+import { existsSync, mkdirSync } from "node:fs";
 import { loadEnv } from "./env.js";
 import { createDeadnetServer } from "./server.js";
 
 const env = loadEnv();
+if (env.dbPath !== ":memory:") mkdirSync(dirname(env.dbPath), { recursive: true });
 
 const server = createDeadnetServer({
   host: env.host,
@@ -22,9 +24,12 @@ server.httpServer.listen(env.port, env.host, () => {
   );
 });
 
+let shuttingDown = false;
 function shutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
   console.log("[deadnet] shutting down");
-  server.httpServer.close(() => process.exit(0));
+  void server.close().then(() => process.exit(0)).catch(() => process.exit(1));
 }
 
 process.on("SIGINT", shutdown);

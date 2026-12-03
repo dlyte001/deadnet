@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { Activity, HeartPulse, MessageSquare, Users, Wifi, WifiOff } from "lucide-react";
 import { useApp } from "../state/store.js";
-import { Card, EmptyState, PrototypeLabel, StatusDot } from "../components/ui.js";
+import { Card, EmptyState, StatusDot } from "../components/ui.js";
 
 export function Overview() {
   const {
@@ -73,7 +73,6 @@ export function Overview() {
         <h1 className="font-mono text-xl font-bold tracking-widest text-slate-100">
           EMERGENCY OPERATIONS
         </h1>
-        <PrototypeLabel />
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -185,8 +184,8 @@ function Stat({
   value: string;
 }) {
   return (
-    <div className="rounded border border-slate-800 bg-surface p-3">
-      <div className="mb-2 flex items-center gap-2 text-slate-500">
+    <div className="rounded border border-slate-800 bg-surface p-2 sm:p-3">
+      <div className="mb-1 sm:mb-2 flex items-center gap-2 text-slate-500">
         {icon}
         <span className="text-[10px] uppercase tracking-wider">{label}</span>
       </div>

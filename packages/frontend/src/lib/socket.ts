@@ -45,6 +45,7 @@ export interface SyncStreamResult {
   watermark: number;
   hasMore: boolean;
   messages: import("@deadnet/shared").Message[];
+  statuses?: Array<{ id: string; streamId: string; status: "sent" | "delivered"; deliveredCount: number; recipientCount: number }>;
 }
 
 export interface SyncResponse {

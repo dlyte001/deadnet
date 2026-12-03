@@ -1,5 +1,5 @@
 /** Durable receive path shared by live delivery and bounded synchronization. */
-import { advanceCursor, mergeSyncBatch, type Message } from "@deadnet/shared";
+import { advanceCursor, mergeSyncBatch, mergeDeliveryState, type Message } from "@deadnet/shared";
 import type { Socket } from "socket.io-client";
 import { pendingAckKey, type DeadnetDB } from "./db.js";
 import { emitWithAck, type SyncResponse } from "./socket.js";
@@ -15,10 +15,10 @@ export async function persistMessages(db: DeadnetDB, batch: Message[], deviceId:
     const merged = mergeSyncBatch(history, incoming);
     for (const message of merged) {
       const previous = history.find((m) => m.id === message.id);
-      const value = previous?.status === "delivered" ? { ...message, ...previous } : message;
+      const value = mergeDeliveryState(previous, message);
       await store.put(value);
       if (incoming.some((m) => m.id === value.id)) committed.push(value);
-      if (incoming.some((m) => m.id === value.id) && value.senderId !== deviceId) {
+      if (incoming.some((m) => m.id === value.id) && value.senderId !== deviceId && value.receiptRequired !== false) {
         const key = pendingAckKey(value.id, deviceId);
         await tx.objectStore("pending_acks").put({ key, messageId: value.id, streamId, deviceId, createdAt: Date.now() });
       }
@@ -58,6 +58,17 @@ export class SyncClient {
       if (!first.streams) throw new Error("Synchronization rejected by server");
       const targets = new Map(first.discover.map((s) => [s.streamId, s.watermark]));
       for (const result of first.streams) if (result.authorized) {
+        const repaired: Message[] = [];
+        const tx = this.db.transaction("messages", "readwrite");
+        for (const status of result.statuses ?? []) {
+          const previous = await tx.store.get(status.id);
+          if (previous && previous.senderId === this.deviceId && previous.streamId === result.streamId) {
+            const updated = mergeDeliveryState(previous, { ...previous, ...status });
+            await tx.store.put(updated); repaired.push(updated);
+          }
+        }
+        await tx.done;
+        if (repaired.length) await this.onMessages(repaired);
         targets.set(result.streamId, result.watermark);
         await this.receive(result.messages.filter((m) => m.sequenceNumber! <= result.watermark));
       }

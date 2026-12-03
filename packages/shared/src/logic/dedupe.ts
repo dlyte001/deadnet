@@ -70,3 +70,14 @@ export function mergeMessageBatches(batches: readonly (readonly Message[])[]): M
   }
   return result;
 }
+
+/** Merge durable device receipts without regressing a later count on stale delivery. */
+export function mergeDeliveryState(previous: Message | undefined, incoming: Message): Message {
+  if (!previous) return incoming;
+  const merged = { ...previous, ...incoming };
+  if (previous.deliveredCount !== undefined || incoming.deliveredCount !== undefined) {
+    merged.deliveredCount = Math.max(previous.deliveredCount ?? 0, incoming.deliveredCount ?? 0);
+  }
+  if (previous.status === "delivered" || (merged.deliveredCount ?? 0) > 0) merged.status = "delivered";
+  return merged;
+}

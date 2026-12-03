@@ -117,3 +117,24 @@ it("presence fetch failures are explicit and recover without discarding identity
   await act(async () => { await app.refreshDevices(); });
   expect(app.presenceStatus).toBe("ready"); expect(app.presenceError).toBeNull();
 });
+
+it("keeps an unconfirmed human acknowledgement pending through reload and retries it", async () => {
+  const { db } = await boot(); await emit("hello");
+  await emit("sos:new", { ...message(1, "sos:global"), id: "pending-human-alert" });
+  await waitFor(() => expect(app.sosAlerts).toHaveLength(1));
+  const socket = mocks.sockets.at(-1)!.socket;
+  const original = socket.emit.bind(socket);
+  vi.spyOn(socket, "emit").mockImplementation(((event: string, payload: unknown, done?: (value: unknown) => void) => {
+    if (event === "sos:acknowledge") { done?.({ error: { message: "Temporary failure" } }); return socket; }
+    return original(event, payload, done);
+  }) as typeof socket.emit);
+  await act(async () => { await app.acknowledgeSos("pending-human-alert"); });
+  expect((await db.get("sos_acknowledgements", "pending-human-alert"))?.confirmed).toBe(false);
+  expect(app.sosAlerts[0]?.humanAcknowledgedByMe).toBe(false);
+  cleanup(); render(<AppProvider><Consumer /></AppProvider>);
+  await waitFor(() => expect(app.sosAlerts).toHaveLength(1));
+  expect(app.sosAlerts[0]?.humanAcknowledgedByMe).toBe(false);
+  await emit("hello");
+  await waitFor(async () => expect((await db.get("sos_acknowledgements", "pending-human-alert"))?.confirmed).toBe(true));
+  await waitFor(() => expect(app.sosAlerts[0]?.humanAcknowledgedByMe).toBe(true));
+});

@@ -6,7 +6,7 @@
  * while connected. Entries leave the outbox only after a confirmed durable
  * server acknowledgement, or move to `failed` on permanent rejection.
  */
-import { MessageSubmissionSchema, SosSubmissionSchema, type Message } from "@deadnet/shared";
+import { MessageSubmissionSchema, SosSubmissionSchema, mergeDeliveryState, type Message } from "@deadnet/shared";
 import type { Socket } from "socket.io-client";
 import { emitWithAck } from "./socket.js";
 import {
@@ -140,7 +140,7 @@ export class OutboxEngine {
         const message: Message = { ...entry, senderId: _deviceId, senderUsername: identity?.username ?? "You", status: "sent", sequenceNumber: response.sequenceNumber, serverTimestamp: response.serverTimestamp, deliveredCount: response.deliveredCount, recipientCount: response.recipientCount, severity: entry.severity as Message["severity"] };
         const tx = this.db.transaction(["messages", "outbox"], "readwrite");
         const previous = await tx.objectStore("messages").get(entry.id);
-        await tx.objectStore("messages").put(previous?.status === "delivered" ? previous : message);
+        await tx.objectStore("messages").put(mergeDeliveryState(previous, message));
         await tx.objectStore("outbox").delete(entry.id);
         await tx.done;
         await this.callbacks.onSent(entry, response.sequenceNumber ?? 0, response.serverTimestamp ?? new Date().toISOString(), { deliveredCount: response.deliveredCount ?? 0, recipientCount: response.recipientCount ?? 0 });

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ReactFlow, type Edge } from "@xyflow/react";
 import { Check, Copy, Map as MapIcon, RefreshCw, Server } from "lucide-react";
 import { useApp } from "../state/store.js";
-import { Button, Card, EmptyState, ErrorState, Field, PrototypeLabel, StatusDot, TextInput } from "../components/ui.js";
+import { Button, Card, EmptyState, ErrorState, Field, StatusDot, TextInput } from "../components/ui.js";
 import { GraphChrome, NetworkMetric, useMeasuredNodes, networkNodeTypes, type NetworkNode } from "../components/network/GraphElements.js";
 import { realTopology, serverAddress, shortDeviceId } from "../lib/topology.js";
 
@@ -43,7 +43,7 @@ export function NetworkMap() {
     catch { setCopyStatus("Clipboard unavailable on this origin. Select and copy the address text below."); }
   }
   return <div className="mx-auto max-w-7xl space-y-4">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-connected">Live infrastructure · authenticated presence</p><h1 className="flex items-center gap-2 font-mono text-xl font-bold tracking-widest"><MapIcon aria-hidden className="h-5 w-5 text-connected" />NETWORK MAP</h1></div><PrototypeLabel /></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-connected">Live infrastructure · authenticated presence</p><h1 className="flex items-center gap-2 font-mono text-xl font-bold tracking-widest"><MapIcon aria-hidden className="h-5 w-5 text-connected" />NETWORK MAP</h1></div></div>
     <p className="max-w-3xl text-sm text-slate-400">Real devices communicate through the DEADNET server. Lines show server-mediated sessions, not physical connections between clients or a mesh network.</p>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <NetworkMetric label="Connected devices" value={available ? topology.devices.length : "—"} tone="text-connected" />

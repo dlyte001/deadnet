@@ -11,9 +11,9 @@ export const NetworkNodeView = memo(function NetworkNodeView({ data, selected }:
   const Icon = data.kind === "server" ? Server : data.kind === "device" ? Smartphone : RadioTower;
   return <div className={`network-node ${data.kind === "simulated" ? "simulation-node" : "real-node"} ${data.enabled ? "node-online" : "node-offline"} ${selected ? "node-selected" : ""} ${data.active ? "node-transmitting" : ""}`}>
     <Handle type="target" position={Position.Left} isConnectable={data.kind === "simulated"} />
-    <div className="mb-2 flex items-center gap-2"><Icon aria-hidden className="h-5 w-5" /><span className="min-w-0 flex-1 truncate font-mono text-sm font-bold">{data.label}</span><span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${data.enabled ? "bg-connected" : "bg-emergency"}`} /></div>
-    <p className="truncate font-mono text-[10px] text-slate-400">{data.detail}</p>
-    <p className="mt-2 text-[9px] uppercase tracking-[0.15em] text-slate-400">{data.kind === "simulated" ? "Simulated node" : data.kind === "server" ? "Real server" : "Authenticated device"} · {data.enabled ? "Connected" : data.kind === "simulated" ? "Disabled" : "Unverified"}</p>
+    <div className="mb-2 flex items-center gap-2"><Icon aria-hidden className="h-5 w-5" /><span title={data.label} className="min-w-0 flex-1 truncate font-mono text-sm font-bold">{data.label}</span><span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${data.enabled ? "bg-connected" : "bg-emergency"}`} /></div>
+    <p className="truncate font-mono text-[11px] text-slate-300" title={data.detail}>{data.detail}</p>
+    <p className="mt-2 text-[10px] uppercase tracking-[0.1em] text-slate-300">{data.kind === "simulated" ? "Simulated node" : data.kind === "server" ? "Real server" : "Authenticated device"} · {data.enabled ? "Connected" : data.kind === "simulated" ? "Disabled" : "Unverified"}</p>
     {data.endpoint && <span className="mt-1 block text-[10px] text-primary">{data.endpoint}</span>}
     <Handle type="source" position={Position.Right} isConnectable={data.kind === "simulated"} />
   </div>;
@@ -51,7 +51,7 @@ export function GraphChrome({ children, fitKey }: { children?: ReactNode; fitKey
   return <><Background color="#263243" gap={24} size={1} /><Controls showInteractive={false} position="bottom-left" />{children}</>;
 }
 export function NetworkMetric({ label, value, tone = "" }: { label: string; value: ReactNode; tone?: string }) {
-  return <div className="min-w-0 rounded border border-slate-800 bg-surface p-3"><p className="mb-2 text-[10px] uppercase tracking-wider text-slate-400">{label}</p><p className={`break-words font-mono text-xl font-bold ${tone || "text-slate-100"}`}>{value}</p></div>;
+  return <div className="min-w-0 rounded border border-slate-800 bg-surface p-2 sm:p-3"><p className="mb-1 sm:mb-2 text-[10px] uppercase tracking-wider text-slate-400">{label}</p><p className={`break-words font-mono text-base sm:text-xl font-bold ${tone || "text-slate-100"}`}>{value}</p></div>;
 }
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);

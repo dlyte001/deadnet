@@ -43,6 +43,7 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
   const startedAt = Date.now();
 
   app.disable("x-powered-by");
+  app.use("/api", (_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
   // Backend selection in Settings may target another trusted LAN origin.
   // Authentication uses explicit bearer tokens, never ambient cookies.
   app.use("/api", (req, res, next) => {
@@ -70,6 +71,7 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
     deploymentMode: env.deploymentMode,
     host: env.host,
     port: env.port,
+    membershipChanged: () => {},
     channelCreated: () => {
       /* notified via socket broadcast by the socket layer when wired */
     },
@@ -111,6 +113,15 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
         }),
       );
     },
+  };
+
+  // Apply REST membership changes to every authenticated tab of the device.
+  scope.membershipChanged = (deviceId, channelId, joined) => {
+    for (const socketId of presence.socketIds(deviceId)) {
+      const socket = io.sockets.sockets.get(socketId);
+      if (joined) void socket?.join(`channel:${channelId}`);
+      else void socket?.leave(`channel:${channelId}`);
+    }
   };
 
   // Wire channel creation broadcasts through Socket.IO.

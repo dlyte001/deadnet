@@ -40,3 +40,10 @@ body,
 .network-select:disabled { opacity: 0.5; }
 @media (max-width: 768px) { .network-canvas { height: 390px; } }
 @media (prefers-reduced-motion: reduce) { .simulated-packet { display: none; } }
+
+/* Readable secondary metadata and consistent keyboard focus on the dark palette. */
+.text-slate-500, .text-slate-600 { color: #94a3b8; }
+:where(button, a, input, textarea, select):focus-visible { outline: 2px solid #ff7849; outline-offset: 3px; }
+/* A lighter emergency text tint stays legible on red-tinted alert surfaces. */
+.bg-emergency\/10 .text-emergency, .bg-emergency\/10.text-emergency,
+.bg-emergency\/20.text-emergency { color: #f87171; }

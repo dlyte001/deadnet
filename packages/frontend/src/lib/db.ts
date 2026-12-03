@@ -57,6 +57,8 @@ export interface CursorRecord {
 }
 
 export interface SosAckRecord {
+  /** False until the server confirms the human action; absent on legacy confirmed records. */
+  confirmed?: boolean;
   broadcastId: string;
   acknowledgedAt: string;
 }

@@ -129,3 +129,25 @@ it("sync discovers streams, drains interleaved live messages and bounds fixed wa
   expect(new Set(received.map((m) => m.id)).size).toBe(3);
   expect(sync.isSyncing()).toBe(false);
 });
+
+// Regressions: a partial receipt must not freeze a later complete receipt, and
+// joined-after-send history is not an intended recipient delivery.
+it("merges increasing delivery counts without queuing unauthorized historical acknowledgements", async () => {
+  const db = await database();
+  await persistMessages(db, [{ ...message(1), senderId: "device01", status: "delivered", deliveredCount: 1, recipientCount: 2 }], "device01");
+  await persistMessages(db, [{ ...message(1), senderId: "device01", status: "delivered", deliveredCount: 2, recipientCount: 2 }], "device01");
+  await persistMessages(db, [{ ...message(1), senderId: "device01", status: "sent", deliveredCount: 0, recipientCount: 2 }], "device01");
+  expect(await db.get("messages", "message-1")).toMatchObject({ status: "delivered", deliveredCount: 2 });
+  await persistMessages(db, [{ ...message(2), receiptRequired: false }], "device01");
+  expect(await db.count("pending_acks")).toBe(0);
+});
+it("repairs receipt state with an already-current cursor", async () => {
+  const db = await database();
+  await persistMessages(db, [{ ...message(1), senderId: "device01", deliveredCount: 0, recipientCount: 2 }], "device01");
+  const sync = new SyncClient(db, socketWith((_event, _payload, done) => done({
+    streams: [{ streamId: "channel:general", authorized: true, watermark: 1, messages: [], statuses: [{ id: "message-1", streamId: "channel:general", status: "delivered", deliveredCount: 2, recipientCount: 2 }] }], discover: [],
+  })), "device01", () => {});
+  await sync.synchronize();
+  expect(await db.get("messages", "message-1")).toMatchObject({ status: "delivered", deliveredCount: 2 });
+  expect((await db.get("cursors", "channel:general"))?.cursor).toBe(1);
+});
