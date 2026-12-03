@@ -138,3 +138,33 @@ it("keeps an unconfirmed human acknowledgement pending through reload and retrie
   await waitFor(async () => expect((await db.get("sos_acknowledgements", "pending-human-alert"))?.confirmed).toBe(true));
   await waitFor(() => expect(app.sosAlerts[0]?.humanAcknowledgedByMe).toBe(true));
 });
+
+it("stops rejected hosted identities immediately, preserves drafts until reset, and stays stopped after reload", async () => {
+  const { db } = await boot();
+  await db.put("messages", message(1));
+  await db.put("outbox", { id: "old-draft", streamId: "channel:general", kind: "channel", content: "Keep this draft", severity: "info", clientTimestamp: new Date().toISOString(), queueOrder: 1, createdAt: Date.now(), attempts: 0, lastError: null, state: "queued" });
+  const rejection = Object.assign(new Error("AUTH_INVALID"), { data: { hostedIdentityRejected: true } });
+  await emit("connect_error", rejection);
+  expect(app.phase).toBe("auth-failed");
+  expect(mocks.sockets.at(-1)!.socket.disconnect).toHaveBeenCalled();
+  await waitFor(async () => expect((await db.get("identity", "device"))?.hostedIdentityRejected).toBe(true));
+  expect(await db.count("messages")).toBe(1);
+  const connections = mocks.sockets.length;
+  cleanup(); render(<AppProvider><Consumer /></AppProvider>);
+  await waitFor(() => expect(app.phase).toBe("auth-failed"));
+  expect(mocks.sockets).toHaveLength(connections);
+  expect(app.outbox.map(entry => entry.content)).toEqual(["Keep this draft"]);
+  expect(await db.count("outbox")).toBe(1);
+  const statsCalls = mocks.stats.mock.calls.length;
+  await act(async () => { await app.refreshStats(); });
+  expect(mocks.stats.mock.calls).toHaveLength(statsCalls);
+  await act(async () => { await app.resetIdentity(); });
+  expect(await db.count("messages")).toBe(0);
+  expect(await db.count("outbox")).toBe(0);
+  expect(app.phase).toBe("registering");
+  mocks.register.mockResolvedValue({ ...identity, deviceId: "fresh-device", token: "b".repeat(64) });
+  await act(async () => { await app.register("Survivor", "private-test-invite"); });
+  expect(mocks.register).toHaveBeenLastCalledWith(expect.any(String), "Survivor", "private-test-invite");
+  await emit("hello"); expect(app.phase).toBe("connected");
+  expect(app.identity?.deviceId).toBe("fresh-device");
+});

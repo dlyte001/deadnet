@@ -13,10 +13,12 @@ Owner-supplied deadline: **December 4, 2026, 11:00 PM WAT (UTC+1)**. Category: *
 ## Owner/external gates — leave unchecked until actually done
 
 - [ ] Review final automated results and release-audit limitations in `docs/phase7-preparation.md`.
-- [ ] Approve hosting provider and any recurring charges.
-- [ ] Approve public repository name/visibility, metadata, fictional-data screenshots and publication.
-- [ ] Publish repository and verify clone/build/judge setup from the actual URL.
-- [ ] Deploy and test a real public HTTPS/WSS URL with persistent SQLite and correct proxy trust.
+- [x] Owner approved Render Free Web Service, $0 budget, no paid disk/subscription.
+- [x] Owner approved public GitHub repository `deadnet`, default branch `main`.
+- [ ] Review public release scan, metadata and approved screenshots before publication.
+- [x] Anonymous GitHub API confirms public `dlyte001/deadnet`, default branch `main`.
+- [ ] Push final reviewed adaptation and verify fresh clone/build/judge setup from the actual URL.
+- [ ] Deploy and test a real public HTTPS/WSS URL with explicitly temporary SQLite, verified proxy trust and stale-identity recovery after restart/reset.
 - [ ] Verify invitations can reach judges privately; keep codes out of public copy.
 - [ ] Attach approved original physical screenshots or fresh footage; no fabricated replacements.
 - [ ] Record/edit/review video under three minutes; verify its public playback/link permissions.
@@ -25,4 +27,4 @@ Owner-supplied deadline: **December 4, 2026, 11:00 PM WAT (UTC+1)**. Category: *
 - [ ] Owner explicitly authorizes actual Devpost submission.
 - [ ] Submit before the confirmed deadline and verify the platform's confirmation.
 
-No hosting, public repository release, video upload or Devpost submission has occurred as part of this preparation. Do not check a box merely because a script or instruction exists.
+No public HTTPS verification, video upload or Devpost submission is claimed by this preparation. The configured repository is anonymously verified public on `main`; the final adaptation still needs pushing and fresh-clone verification. Render Free can lose identities/history on sleep/restart/redeploy and suspend on exhausted allowances. Confirm the hosted notice and privately deliver invitations. Do not check a box merely because a script or instruction exists.

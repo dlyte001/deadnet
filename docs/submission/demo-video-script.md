@@ -14,3 +14,5 @@
 | 2:30–2:45 | Brief `.kiro` specs/steering/hook, preserved evidence and repository overview. | “Kiro supplied the specifications, shared core, backend and initial frontend. After credits ran out, Codex continued the preserved project. DEADNET combines those parts into a verifiable Frankenstein prototype.” |
 
 Physical SOS/restart/outbox footage in this script is a **recording task**, not a claim those owner tests already occurred. If demonstrating these only in automated browser footage, label it explicitly. Rehearse with reduced-motion/instant simulation if animations exceed the time box. Remove optional commentary before exceeding 2:59. Public hosted-mode footage is optional and can be added only after a real approved deployment exists; do not crowd out internet-independent messaging or the three simulator scenarios.
+
+If adding hosted footage after verification, keep the temporary-storage notice visible: Render Free needs internet, may cold-start, and resets identities/history on sleep/restart/redeploy. Show invite re-registration if old credentials are rejected. Durable LAN recovery footage must use the same retained local SQLite file.

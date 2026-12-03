@@ -34,3 +34,7 @@ The owner confirmed physical LAN DM delivery while internet was unavailable. Phy
 Preserved Kiro archive/evidence must not be deleted or history rewritten to make the project look cleaner. If a real credential is discovered, block release, rotate it and obtain explicit owner approval before any history rewrite. Current release-audit results and actual visual-review scope are in [the preparation report](phase7-preparation.md).
 
 References: [Express proxy trust](https://expressjs.com/guide/behind-proxies/), [Socket.IO CORS and WebSocket distinction](https://socket.io/docs/v4/handling-cors/), [OWASP WebSocket security guidance](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html). These inform the controls; they are not a claim of external security certification.
+
+## Render Free adaptation
+
+The hosted demonstration explicitly uses ephemeral SQLite; see [the deployment runbook](deployment.md) for the approved $0 limits and bounded proxy allowlist assumptions. A hosted invalid identity is terminal until explicit local reset/re-registration, avoiding retry loops after server storage loss. Cached records and queued drafts remain available for copying in Settings until reset; invitations remain mandatory. Local LAN file persistence and existing authorization/origin/rate/resource controls are unchanged. Actual Render ingress/TLS/header behavior remains a public deployment gate, not established by the local proxy test.

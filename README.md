@@ -57,11 +57,13 @@ Find Fedora's Wi-Fi IPv4 address with `ip -4 address`. Open `http://YOUR_LAN_IPV
 
 ## Hosted demonstration
 
-Use **one long-running Node 22 process with a persistent SQLite volume**, behind HTTPS/WSS. Build with `npm ci && npm run build`; start with `npm start`. Do not deploy as a static-only site, serverless function or multiple SQLite writers.
+Use one Node 22 Express/Socket.IO process serving frontend, API and WebSockets. Build: `npm ci && npm run build`; start: `npm start`; health: `/api/health`.
 
-Hosted mode requires `PUBLIC_ORIGIN=https://YOUR_APPROVED_HOST`, `REGISTRATION_MODE=invite` and a privately generated `REGISTRATION_CODE` of at least 16 characters. Judge invitations are supplied privately, never committed. Set `DB_PATH` inside the mounted persistent volume. Trust only the actual TLS proxy, and allow only exact configured browser origins.
+Owner-approved hosting is **Render Free Web Service ($0)** with **temporary hosted SQLite**, using [render.yaml](render.yaml). No paid disk, database service or subscription. Local LAN Mode keeps durable SQLite in `./data/deadnet.sqlite`; its restart persistence is unchanged.
 
-See [deployment instructions](docs/deployment.md) for environment variables, non-root Docker use, the proposed Render configuration, proxy requirements, disk operations, health checks and post-approval verification. **Hosting provider, costs, public repository release and external deployment require owner approval. No live demo URL exists yet.**
+**Temporary hosted demonstration:** internet required. Identities, messages and server history may reset on restart, redeploy or sleep; cold starts can delay access. Use fictional data only. Rejected old identities stop retrying and offer explicit re-registration using the private invitation. Copy queued drafts from Backend settings before resetting local data. This public demo is not a reliable emergency service or an internet-independent deployment.
+
+[Exact Render settings, environment variables, proxy verification and recovery checks](docs/deployment.md). Public repository name **deadnet**, visibility **Public**, branch **main** are approved. **No actual public HTTPS deployment has been verified and no live URL is advertised here. Checkpoint 32 remains pending.**
 
 ## Architecture and stack
 
@@ -95,10 +97,11 @@ npm run lint
 npm audit
 node scripts/verify-phase7-browser.mjs
 node scripts/verify-phase7-hosted.mjs
+node scripts/verify-render-free-browser.mjs
 python3 scripts/check-release.py
 ```
 
-The browser checks require installed Chrome and local listening permissions; they create disposable databases/profiles. Hosted verification uses a local self-signed TLS test proxy, not a public deployment. Test evidence/results: [Phase 6](docs/phase6-completion.md) and [Phase 7 preparation](docs/phase7-preparation.md).
+The browser checks require installed Chrome and local listening permissions; they create disposable databases/profiles. Hosted verification uses a local self-signed TLS test proxy, not a public deployment. Test evidence/results: [Phase 6](docs/phase6-completion.md), [Phase 7 preparation](docs/phase7-preparation.md) and [Render Free adaptation](docs/render-free-completion.md).
 
 For development, build shared code once with `npm run build`, then run `npm run dev` (or backend/frontend dev scripts) yourself. Vite proxies API and sockets to port 4000; a cross-origin request needs an explicit server `ALLOWED_ORIGINS` entry. The default production app is single origin.
 

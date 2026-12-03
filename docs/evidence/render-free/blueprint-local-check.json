@@ -1,0 +1,10 @@
+{
+  "localYamlParse": true,
+  "oneFreeNodeWebService": true,
+  "noDisksOrDatastores": true,
+  "exactCommandsAndHealth": true,
+  "envValuesStrings": true,
+  "autoDeployOff": true,
+  "providerApiValidated": false,
+  "appliedToAccount": false
+}

@@ -18,7 +18,7 @@ export function validateUsername(name: string): string | null {
 export function RegisterScreen() {
   const { register, phase, resetIdentity, identity, backendUrl } = useApp();
   const [registrationCode, setRegistrationCode] = useState("");
-  const [configuration, setConfiguration] = useState<{ deploymentMode?: string; registrationMode?: string }>({});
+  const [configuration, setConfiguration] = useState<{ deploymentMode?: string; registrationMode?: string; storageMode?: string }>({});
   useEffect(() => {
     let active = true;
     void fetch(`${backendUrl}/api/health`).then(r => r.json()).then(value => { if (active) setConfiguration(value); }).catch(() => {});
@@ -66,12 +66,12 @@ export function RegisterScreen() {
           </div>
         </div>
 
-        {configuration.deploymentMode === "hosted" && <p role="note" className="mb-4 rounded border border-primary/40 p-3 text-sm text-slate-300">Public demonstration — internet required. LAN mode is the intended internet-independent deployment. Use fictional names and messages only; do not enter confidential or real emergency information.</p>}
+        {configuration.deploymentMode === "hosted" && <p role="note" className="mb-4 rounded border border-primary/40 p-3 text-sm text-slate-300">Public demonstration — internet required. LAN mode is the intended internet-independent deployment. Use fictional names and messages only; do not enter confidential or real emergency information.{configuration.storageMode !== "persistent" && <span className="mt-2 block text-primary">Temporary hosted demo: identities, messages and server history may reset when the instance restarts or sleeps.</span>}</p>}
         {configuration.registrationMode === "closed" && <p role="status" className="mb-3 text-primary">New registrations are closed. Contact the demonstration operator.</p>}
         {authFailed ? (
           <div className="space-y-4">
             <ErrorState
-              message={`Authentication failed ${failureCount} times. Your stored device identity is no longer accepted by this server (it may have been reset). Start fresh with a new identity; local history for this server will be cleared.`}
+              message={`${identity?.hostedIdentityRejected ? "The hosted server no longer accepts this device identity. Temporary demo storage may have reset. Automatic authentication retries have stopped." : `Authentication failed ${failureCount} times. Your stored device identity is no longer accepted by this server (it may have been reset).`} ${configuration.registrationMode === "invite" || identity?.hostedIdentityRejected ? "Re-register using your invitation." : "Register again with a new identity."} Resetting clears this server's local history and queued drafts; copy any important drafts from Settings before continuing.`}
             />
             <Button
               variant="danger"

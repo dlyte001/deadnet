@@ -25,6 +25,7 @@ export function Settings() {
     changeUsername,
     setBackendUrl,
     resetIdentity,
+    outbox,
   } = useApp();
 
   const [nameDraft, setNameDraft] = useState(username);
@@ -159,6 +160,8 @@ export function Settings() {
           </li>
         </ul>
       </Card>
+
+      {phase === "auth-failed" && outbox.length > 0 && <Card title="Drafts from the previous identity"><p className="mb-3 text-sm text-slate-400">Copy any drafts you want to keep before resetting. They cannot be sent using the rejected identity.</p>{outbox.map(entry => <p key={entry.id} className="mb-2 whitespace-pre-wrap break-words text-sm text-slate-300">{entry.content}</p>)}</Card>}
 
       <Card title="Identity reset">
         <p className="mb-3 text-xs text-slate-500">

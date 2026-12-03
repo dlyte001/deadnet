@@ -1,0 +1,9 @@
+{
+  "verification": "Anonymous GitHub API GET returned HTTP 200; no account mutation",
+  "full_name": "dlyte001/deadnet",
+  "private": false,
+  "default_branch": "main",
+  "html_url": "https://github.com/dlyte001/deadnet",
+  "remoteHeadBeforeAdaptation": "93da2f602777dba5e3f5867cff56ac5b7e317154",
+  "publicDeploymentTested": false
+}

@@ -32,10 +32,14 @@ export function loadEnv(process_: Pick<NodeJS.Process, "env"> = process): Env {
   if (!["open", "invite", "closed"].includes(registrationMode)) throw new Error("Invalid REGISTRATION_MODE");
   if (mode === "hosted" && registrationMode === "open") throw new Error("Hosted registration requires invite or closed mode");
   if (registrationMode === "invite" && (env.REGISTRATION_CODE?.length ?? 0) < 16) throw new Error("REGISTRATION_CODE requires at least 16 characters in invite mode");
-  if (mode === "hosted" && env.DB_PATH === ":memory:") throw new Error("Hosted DB_PATH must be persistent");
+  const storageMode = env.STORAGE_MODE ?? (mode === "hosted" ? "ephemeral" : "persistent");
+  if (!["persistent", "ephemeral"].includes(storageMode) || (mode === "lan" && storageMode !== "persistent")) throw new Error("Invalid STORAGE_MODE; LAN requires persistent storage");
+  if (mode === "hosted" && env.DB_PATH === ":memory:") throw new Error("Hosted DB_PATH must be a SQLite file");
+  if (mode === "hosted" && storageMode === "persistent" && !env.DB_PATH) throw new Error("Persistent hosted storage requires an explicit DB_PATH on durable storage");
   return {
     host: env.HOST ?? "127.0.0.1", port: integer("PORT", 4000, 65535),
-    dbPath: env.DB_PATH ?? "./data/deadnet.sqlite",
+    dbPath: env.DB_PATH ?? (mode === "hosted" ? "/tmp/deadnet-demo/deadnet.sqlite" : "./data/deadnet.sqlite"),
+    storageMode: storageMode as "persistent" | "ephemeral",
     deploymentMode: mode as "lan" | "hosted",
     staticDir: env.STATIC_DIR ? resolve(env.STATIC_DIR) : join(__dirname, "..", "..", "frontend", "dist"),
     trustProxy: env.TRUST_PROXY === "true",

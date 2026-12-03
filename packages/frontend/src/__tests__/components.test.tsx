@@ -142,5 +142,6 @@ it("labels hosted demonstrations and hides unavailable intelligence from navigat
   setup({ stats: { devices: 1, connectedDevices: 1, channels: 1, messages: 0, sosBroadcasts: 0, unacknowledgedCriticalSos: 0, deploymentMode: "hosted", localServer: { host: "example.test", port: 443, protocol: "https" }, uptimeSeconds: 1 } });
   render(<AppShell page="overview" onNavigate={vi.fn()}>Content</AppShell>);
   expect(screen.getByRole("note").textContent).toContain("fictional data only");
+  expect(screen.getByRole("note").textContent).toContain("identities, messages and server history may reset");
   expect(screen.queryByRole("button", { name: /Emergency Intelligence/ })).toBeNull();
 });

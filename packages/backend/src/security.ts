@@ -4,6 +4,7 @@ import type { IncomingMessage } from "node:http";
 import proxyaddr from "proxy-addr";
 
 export interface SecurityConfig {
+  storageMode?: "persistent" | "ephemeral";
   publicOrigin?: string;
   allowedOrigins?: string[];
   trustedProxies?: string[];

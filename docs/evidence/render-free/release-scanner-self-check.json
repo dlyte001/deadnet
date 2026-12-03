@@ -1,0 +1,6 @@
+{
+  "registrationSecretDetection": true,
+  "emptyExampleNotFlagged": true,
+  "pythonSyntax": true,
+  "secretValuePrinted": false
+}

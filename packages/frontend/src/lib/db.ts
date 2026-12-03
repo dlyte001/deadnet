@@ -49,6 +49,7 @@ export interface DeviceIdentity {
   token: string;
   registeredAt: string;
   authFailures: number;
+  hostedIdentityRejected?: boolean;
 }
 
 export interface CursorRecord {

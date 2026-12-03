@@ -18,6 +18,7 @@ rules = {
     'aws-access-id': rb'(?<![A-Z0-9])AKIA[A-Z0-9]{16}(?![A-Z0-9])',
     'slack-token': rb'xox[baprs]-[A-Za-z0-9-]{25,}',
     'literal-device-token': rb'(?i)["\']?token["\']?\s*[:=]\s*["\']([a-f0-9]{64})["\']',
+    'literal-registration-secret': rb'(?i)REGISTRATION_CODE["\']?\s*[:=]\s*["\']?([a-f0-9]{32,})(?![a-f0-9])',
 }
 findings = []
 counts = {'workingFiles': 0, 'historicalTextBlobs': 0, 'archiveMembers': 0}
@@ -40,7 +41,7 @@ for name in filter(None, paths):
     if not path.is_file():
         continue
     counts['workingFiles'] += 1
-    if re.search(r'(?:^|/)\.env(?:$|\.(?!example$))|\.(?:sqlite(?:3)?|db)(?:-(?:wal|shm|journal))?$|\.(?:pem|key)$', name):
+    if re.search(r'(?:^|/)\.env(?:$|\.(?!example$))|(?:^|/)\.aws/credentials$|\.(?:sqlite(?:3)?|db)(?:-(?:wal|shm|journal))?$|\.(?:pem|key)$', name):
         findings.append({'file': name, 'rule': 'sensitive-filename'})
     data = path.read_bytes()
     if name.endswith('.tar.gz'):
@@ -48,7 +49,7 @@ for name in filter(None, paths):
             for member in archive.getmembers():
                 if member.isfile():
                     counts['archiveMembers'] += 1
-                    if re.search(r'(?:^|/)\.env$|\.(?:sqlite(?:3)?|db|pem|key)$', member.name):
+                    if re.search(r'(?:^|/)\.env(?:$|\.(?!example$))|(?:^|/)\.aws/credentials$|\.(?:sqlite(?:3)?|db|pem|key)$', member.name):
                         findings.append({'file': f'{name}!{member.name}', 'rule': 'sensitive-archive-filename'})
                     scan(f'{name}!{member.name}', archive.extractfile(member).read())
     else:
@@ -64,7 +65,7 @@ for entry in objects:
     if b'\x00' not in data and len(data) <= 4_000_000:
         counts['historicalTextBlobs'] += 1
         scan(f'history:{oid[:12]}:{name}', data)
-    if re.search(r'(?:^|/)\.env$|\.(?:sqlite(?:3)?|db)(?:-(?:wal|shm|journal))?$|\.(?:pem|key)$', name):
+    if re.search(r'(?:^|/)\.env(?:$|\.(?!example$))|(?:^|/)\.aws/credentials$|\.(?:sqlite(?:3)?|db)(?:-(?:wal|shm|journal))?$|\.(?:pem|key)$', name):
         findings.append({'file': f'history:{oid[:12]}:{name}', 'rule': 'sensitive-filename'})
 
 for remote in git('remote').decode().splitlines():

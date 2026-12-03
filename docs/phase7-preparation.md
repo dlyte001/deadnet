@@ -1,5 +1,7 @@
 # Phase 7 deployment and submission preparation
 
+**Historical preparation report:** the original paid-disk proposal below is superseded by the owner-approved [Render Free adaptation](render-free-completion.md) and current [deployment runbook](deployment.md). Original evidence/results are preserved.
+
 Date: December 3, 2026. Baseline: clean `dd1a448`, 223 tests, Checkpoint 28 approved by owner. Scope: Tasks 29–32 **preparation**, with external hosting, public repository release and submission held for explicit owner approval. No Phase 8 implementation.
 
 ## Completed and pending tasks

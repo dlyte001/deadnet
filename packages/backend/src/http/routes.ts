@@ -77,6 +77,7 @@ export function createApiRouter(scope: RequestScope): Router {
       app: "deadnet",
       uptimeSeconds: Math.floor((Date.now() - scope.startedAt) / 1000),
       deploymentMode: scope.deploymentMode,
+      storageMode: scope.security?.storageMode ?? (scope.deploymentMode === "hosted" ? "ephemeral" : "persistent"),
     });
   });
 
@@ -272,6 +273,7 @@ export function createApiRouter(scope: RequestScope): Router {
       connectedDevices: scope.presence.connectedCount(),
       unacknowledgedCriticalSos: scope.db.unacknowledgedCriticalCount(),
       deploymentMode: scope.deploymentMode,
+      storageMode: scope.security?.storageMode ?? (scope.deploymentMode === "hosted" ? "ephemeral" : "persistent"),
       localServer: {
         host: advertised?.hostname ?? scope.host,
         port: advertised ? Number(advertised.port || 443) : scope.port,

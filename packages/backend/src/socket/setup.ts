@@ -59,16 +59,20 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
     },
   });
   const full: SocketScope = { ...scope, io };
+  const invalidIdentity = () => Object.assign(new Error("AUTH_INVALID"), {
+    // An invalid hosted identity is terminal. No tokens or account details are exposed.
+    data: { hostedIdentityRejected: Boolean(scope.policy?.hosted) },
+  });
 
   io.use((socket, next) => {
     const auth = (socket.handshake.auth ?? {}) as { deviceId?: string; token?: string };
     if (typeof auth.token !== "string") {
-      next(new Error("AUTH_INVALID"));
+      next(invalidIdentity());
       return;
     }
     const device = full.auth.verify(auth.token);
     if (!device) {
-      next(new Error("AUTH_INVALID"));
+      next(invalidIdentity());
       return;
     }
     if (io.engine.clientsCount > (scope.maxConnections ?? 100) || scope.presence.socketIds(device.device_id).length >= 5) {

@@ -109,7 +109,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const outboxRef = useRef<OutboxEngine | null>(null);
   const ackRef = useRef<AckEngine | null>(null);
   const identityRef = useRef<DeviceIdentity | null>(null);
-  const apiToken = () => identityRef.current?.token ?? "";
+  const apiToken = () => identityRef.current?.hostedIdentityRejected ? "" : identityRef.current?.token ?? "";
 
   const pushMessages = useCallback((incoming: Message[]) => {
     setMessages((prev) => {
@@ -260,6 +260,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     socket.on("hello", () => {
       device.authFailures = 0;
+      device.hostedIdentityRejected = false;
       void db.put("identity", device, "device");
       setIdentity({ ...device });
       setPhase("connected");
@@ -337,18 +338,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       void refreshChannels();
     });
 
-    socket.on("connect_error", (err: Error) => {
+    socket.on("connect_error", (err: Error & { data?: { hostedIdentityRejected?: boolean } }) => {
+      if (socketRef.current !== socket) return;
       if (err.message === "AUTH_INVALID") {
         const current = identityRef.current ?? device;
         const failures = (current.authFailures ?? 0) + 1;
         current.authFailures = failures;
+        current.hostedIdentityRejected = err.data?.hostedIdentityRejected === true;
         setIdentity({ ...current });
         void db.put("identity", current, "device");
-        if (failures >= AUTH_FAILURE_LIMIT) {
+        if (current.hostedIdentityRejected || failures >= AUTH_FAILURE_LIMIT) {
+          socket.disconnect();
           setPhase("auth-failed");
         } else {
           setPhase("server-unreachable");
-          setTimeout(() => { if (socketRef.current === socket) socket.connect(); }, 1000);
+          setTimeout(() => { if (socketRef.current === socket && !identityRef.current?.hostedIdentityRejected) socket.connect(); }, 1000);
         }
       } else {
         setPhase("server-unreachable");
@@ -356,7 +360,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
 
     socket.on("disconnect", () => {
-      setPhase("server-unreachable");
+      setPhase(identityRef.current?.hostedIdentityRejected ? "auth-failed" : "server-unreachable");
     });
 
     socket.on("ratelimit:rejected", ({ reason }: { reason: string }) => setError(`Rate limit reached: ${reason}. Messages remain in the local queue.`));
@@ -406,7 +410,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const storedSos = (await db.getAll("sos_broadcasts")) as SosAlert[];
         setSosAlerts(storedSos.sort((a, b) => a.sequenceNumber - b.sequenceNumber));
         if (cancelled) return;
-        await startSession(db, stored);
+        if (stored.hostedIdentityRejected) {
+          setOutbox(await db.getAll("outbox"));
+          setPhase("auth-failed");
+        } else await startSession(db, stored);
       } else {
         setPhase("registering");
       }

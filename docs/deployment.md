@@ -1,72 +1,82 @@
-# Deployment preparation and operator runbook
+# Deployment runbook — Render Free demonstration and durable LAN
 
-**Prepared, not deployed.** Owner approval is required for the hosting provider/cost and public repository release. No resources, paid plan, domain, public HTTPS URL or Devpost submission have been created.
+Owner approved **$0**, Render **Free Web Service**, public GitHub repository **deadnet**, default branch **main**, and no paid disk/subscription. No public HTTPS deployment has been verified yet. Checkpoint 32 and Task 29.3 remain pending. Phase 8 is not started. The earlier Phase 7 report records the original persistent-host proposal; this runbook supersedes that provider recommendation.
 
-## Architecture and recommended provider configuration
+## Storage and architecture
 
-Use one long-running Node.js 22 process, one persistent writable filesystem and SQLite. A single origin serves React assets, REST and Socket.IO. Do not use static hosting alone, serverless functions, ephemeral SQLite, horizontal scaling or multiple Node workers against this prototype's presence/rate state.
+Keep one Node 22 Express/Socket.IO process serving the built React app, REST and WebSockets on one origin. SQLite remains the only server database. No worker replicas, cluster, static-only deployment, external database or paid resource.
 
-Proposed public judge deployment: **Render native Node web service with a persistent disk**, subject to owner approval of its paid service/storage requirements. Keep the existing Fedora LAN deployment for the actual internet-independent demonstration. Render is a proposal, not an account selection or purchase. The optional Dockerfile supports an equivalent single-host container installation.
+- **Local LAN Mode:** `DEPLOYMENT_MODE=lan`, `STORAGE_MODE=persistent`, `DB_PATH=./data/deadnet.sqlite`. The existing file survives process restarts on durable local storage. Container LAN installations retain the named volume below. Internet access is unnecessary once installed and the server is reachable.
+- **Temporary Hosted Demonstration Mode:** `DEPLOYMENT_MODE=hosted`, `STORAGE_MODE=ephemeral`, `DB_PATH=/tmp/deadnet-demo/deadnet.sqlite`. SQLite persists within the running instance, including transactional receipts and deduplication, but Render can erase it on restart, redeploy or sleep. The application never erases the owner's LAN data to simulate this.
 
-| Setting | Prepared value |
+Render Free sleeps after 15 minutes without inbound HTTP or WebSocket messages; waking can take about a minute. Its filesystem is disposable and no persistent disk is available. Usage allowances can suspend service/builds. Do not add a payment method or enable paid upgrades; set available spend controls to $0 and monitor included usage. No keep-awake service is required or recommended. [Render Free limitations](https://render.com/docs/free).
+
+## Exact Render dashboard configuration
+
+Connect the owner's actual public `deadnet` GitHub repository (existing remote `https://github.com/dlyte001/deadnet.git`) and choose **New → Web Service**, source repository, **Node** runtime (not Docker), branch **main**, root directory **blank** (repository root), service name **deadnet** if available, region **Frankfurt** (or the owner's closest available free region), instance type **Free**. Set:
+
+| Setting | Value |
 | --- | --- |
-| Runtime | Node 22; root npm workspace. |
-| Build | `npm ci && npm run build` |
-| Start | `npm start` |
-| Instances | Exactly one. |
-| Health-check path | `/api/health` (HTTP 200; includes SQLite `SELECT 1` readiness). |
-| Disk | Persistent mount `/var/data`, initially modest capacity with WAL/backup headroom. |
-| Database | `/var/data/deadnet/deadnet.sqlite`, created only at runtime. |
-| Mode | `hosted`; explicit public HTTPS origin, invite-only judge registration. |
-| Small demo caps | Override `MAX_DEVICES=20`, `MAX_CHANNELS=32`; keeps the demo within the intended small-network scope. |
-| TLS | Provider TLS/WSS termination; verify actual forwarded-header/proxy behavior before sign-off. |
+| Build command | `npm ci && npm run build` |
+| Start command | `npm start` |
+| Health check | `/api/health` |
+| Auto deploy | Off during verification; manually deploy the reviewed commit |
+| Instances | One (Free tier does not scale beyond one) |
+| Disk, database, worker, cron, paid subscription | None |
 
-Render documents that its filesystem is otherwise ephemeral, disks require a paid service and are available only at runtime; disk-backed services have one instance and brief deploy downtime. Check current terms/costs before approval. [Persistent disks](https://render.com/docs/disks), [web service binding](https://render.com/docs/web-services), [health checks](https://render.com/docs/health-checks).
+Alternatively create a Blueprint from [render.yaml](../render.yaml): it explicitly selects `plan: free`, uses the same commands, generates the invitation privately and prompts for `PUBLIC_ORIGIN`. It creates only one web service. Review the preview before applying; do not accept a paid plan or disk. The Blueprint has not been applied to an external account.
 
-## Environment
+### Environment values
 
-Copy [.env.example](../.env.example) for local use, or configure secret environment values in the hosting dashboard. Do not paste real invitation codes/tokens into documentation, source control, demo video or public submission text.
+Set these in Render's Environment panel. Values also appear in the Blueprint. Render supplies `PORT`; leave it unset and listen on `0.0.0.0:$PORT` (typically 10000). Node 22 is selected explicitly; npm uses the unchanged root lockfile and workspaces. `NPM_CONFIG_INCLUDE=dev` ensures TypeScript/Vite build tools install despite production mode.
 
-| Variable | Default / requirement |
+| Variable | Exact hosted value |
 | --- | --- |
-| `NODE_ENV` | Set `production` for deployment; production entry point requires built frontend. |
-| `HOST` | `127.0.0.1`; use `0.0.0.0` for LAN/provider container binding. |
-| `PORT` | `4000`; integer 1–65535. A provider-assigned `PORT` takes precedence over examples. |
-| `DB_PATH` | `./data/deadnet.sqlite`; hosted: set an absolute path **inside the mounted volume**. Hosted rejects `:memory:`. |
-| `DEPLOYMENT_MODE` | `lan` or `hosted`; other values fail startup. |
-| `PUBLIC_ORIGIN` | Hosted required: exact `https://HOST[:PORT]`, no path/trailing slash/credentials. |
-| `ALLOWED_ORIGINS` | Optional comma-separated exact HTTP(S) browser origins; hosted entries require HTTPS. No `*`. Default LAN same-origin; hosted public origin. |
-| `TRUST_PROXY` | `false`; enable only behind a controlled proxy that overwrites forwarding headers. |
-| `TRUSTED_PROXIES` | With trust enabled, default `loopback`. Explicit IPs/CIDRs or proxy-addr named groups; never set all addresses. Applies to both HTTP and socket client-IP/TLS interpretation. |
-| `REGISTRATION_MODE` | LAN `open`, hosted `invite`; `closed` disables new registration. Hosted rejects `open`. Existing device tokens still reconnect. |
-| `REGISTRATION_CODE` | Invite required, at least 16 characters. Generate at least 24 random bytes; distribute privately to judges. Not returned by health or stored in browser IndexedDB. |
-| `MAX_DEVICES` | `200`; rejected registrations do not evict users. |
-| `MAX_CHANNELS` | `100`; includes the default general channel. |
-| `MAX_MESSAGES` | `20000`; includes normal/DM/SOS messages. New sends fail visibly at capacity. |
-| `MAX_DB_BYTES` | `268435456` (256 MiB logical SQLite pages). Volume needs additional WAL/backup/headroom; this is not a physical disk quota. |
-| `MAX_CONNECTIONS` | `100` Engine.IO clients; additionally five active sockets/device. |
-| `STATIC_DIR` | Defaults to built frontend next to backend package; optional absolute override. |
+| `NODE_VERSION` | `22` |
+| `NODE_ENV` | `production` |
+| `NPM_CONFIG_INCLUDE` | `dev` |
+| `HOST` | `0.0.0.0` |
+| `DEPLOYMENT_MODE` | `hosted` |
+| `STORAGE_MODE` | `ephemeral` |
+| `DB_PATH` | `/tmp/deadnet-demo/deadnet.sqlite` |
+| `PUBLIC_ORIGIN` | Exact assigned dashboard HTTPS origin, e.g. `https://YOUR_ASSIGNED_NAME.onrender.com`; **replace placeholder**, no trailing slash/path |
+| `REGISTRATION_MODE` | `invite` |
+| `REGISTRATION_CODE` | Secret generated by Blueprint, or the locally generated private `.env.render` value; never publish |
+| `TRUST_PROXY` | `true` |
+| `TRUSTED_PROXIES` | `10.0.0.0/8`, **subject to actual ingress verification below** |
+| `MAX_DEVICES` | `20` |
+| `MAX_CHANNELS` | `32` |
+| `MAX_MESSAGES` | `20000` |
+| `MAX_DB_BYTES` | `268435456` (256 MiB logical pages; WAL needs extra space) |
+| `MAX_CONNECTIONS` | `100`; existing five sockets/device limit also applies |
+| `ALLOWED_ORIGINS` | Unset; only `PUBLIC_ORIGIN` is allowed for hosted browsers |
+| `STATIC_DIR` | Unset; built frontend is found automatically |
+| `PORT` | Unset; use Render's supplied value |
 
-All capacity values are positive safe integers. Invalid configuration fails startup. New database directories use mode 0700 and the production process uses umask 0077. Existing directories/data are preserved, not recursively chmodded or replaced. The service account must own/write the mount. No build command should create the production database.
+The manual-dashboard invitation was generated into ignored `.env.render` with owner-only permissions (0600); only its existence/permissions are reported, never its contents. This file stays local. With Blueprint deployment, use Render's generated secret instead, not both. Share the chosen code privately with judges through organizer-supported instructions. Invite mode requires at least 16 characters; the manual code uses 24 random bytes and the Blueprint generates 256 bits. Health, logs and browser IndexedDB do not expose the invitation.
 
-Generate an invitation locally and save it directly into the provider's secret settings:
+Defaults outside this table are documented in [.env.example](../.env.example). LAN defaults remain host 127.0.0.1/port 4000, open registration, durable `./data/deadnet.sqlite`, no trusted proxy, caps 200 devices/100 channels. Hosted open registration is rejected. Unknown storage modes and ephemeral LAN mode fail startup; hosted persistent mode remains possible only with an explicit file path on independently provisioned durable storage, outside this $0 deployment. A storage label cannot make an ephemeral filesystem durable. Hosted `:memory:` is rejected: use a transactional SQLite file within the temporary instance.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
-```
+## HTTPS termination and proxy trust
 
-Keep it out of terminal recordings. Do not commit the output.
+Render terminates public TLS at its edge and forwards plain HTTP internally; public WebSockets use WSS on the same origin. Render handles public HTTP redirects. The app still requires trusted `X-Forwarded-Proto: https` for every hosted route except the unauthenticated HTTP health probe. HSTS, exact Origin validation, invitation admission, token authorization, rate limits, CSP and request/resource caps remain enabled. [Render ingress architecture](https://render.com/tutorials/web-service-vs-static-site/web-services), [WebSockets](https://render.com/docs/websocket), [binding](https://render.com/docs/web-services).
 
-## Native hosting: steps after approval
+The prepared allowlist trusts **only 10.0.0.0/8 private proxy peers**, using `proxy-addr` address validation, not `trust proxy = true` or a hop count. This is a bounded configuration assumption, **not a claim that Render publishes a permanent proxy CIDR contract**. Official documentation reviewed does not guarantee the immediate proxy's CIDR. Free services cannot receive private-network traffic from other services; public ingress goes through the edge. The public-deployment verification must confirm the actual immediate peer falls within this allowlist and that direct raw backend ingress is inaccessible. Narrow to provider-confirmed stable CIDRs if available; if peers differ, use only their verified controlled ranges. Never broaden to `0.0.0.0/0`, `::/0`, arbitrary forwarded peers or disable HTTPS enforcement to work around a 426.
 
-1. Owner approves provider, ongoing cost, GitHub visibility and demonstration-data policy. Create the repository/service only then; keep auto-deploys controlled during verification.
-2. Set build/start/health settings above, choose Node 22 and attach the persistent disk. Configure `HOST=0.0.0.0`, `NODE_ENV=production`, `DEPLOYMENT_MODE=hosted`, `DB_PATH=/var/data/deadnet/deadnet.sqlite`, `PUBLIC_ORIGIN=https://ACTUAL_SERVICE_HOST`, `REGISTRATION_MODE=invite` and the secret code.
-3. Configure the **actual controlled proxy peer IPs/CIDRs** in `TRUSTED_PROXIES` and `TRUST_PROXY=true`. Render's proxy is not assumed to be loopback. Confirm its current network/header contract; do not blindly use a hop count or trust client-supplied first `X-Forwarded-For`. If the platform exposes only private proxy peers, `uniquelocal` is acceptable only after verifying direct backend ingress is restricted to the platform proxy. Narrow it further where possible. Do not disable the HTTPS check to fix a 426.
-4. Deploy, then verify real public HTTPS and WSS in two distinct browser profiles. Check invitation rejection/acceptance, visible hosted notice, general/DM delivery, reload, allowed/denied origins, persistence through a redeploy and graceful restart. A local TLS test does not complete this step.
-5. Confirm public HTTP is redirected/rejected at the edge; malicious `Origin` and spoofed forwarding headers do not bypass admission. Leave `/api/health` usable for internal HTTP probes; all other hosted application traffic requires trusted TLS.
-6. Give judges the **actual** public URL and access code via private organizer-supported instructions. Keep the code out of public README/Devpost copy. Provide local setup if private invitations cannot be distributed. Do not publish a made-up URL.
+Forwarded IPs are read right-to-left to the nearest untrusted address, so injected leftmost `X-Forwarded-For` entries do not become trusted identities. Public proxies outside the allowlist may become a shared rate bucket, conservatively limiting users rather than allowing spoofing. Confirm normal two-profile use on the actual edge. The application never trusts forwarded Host to construct its public origin. A mixed/comma-separated forwarded protocol is rejected. Direct requests from an untrusted peer cannot obtain secure status merely by sending HTTPS forwarding headers. Local tests validate those boundaries but cannot certify Render's real header rewriting or routing.
 
-These steps remain pending. No claim is made that Render's proxy/disk behavior has been tested for this project.
+## Stale identity recovery and public verification
+
+When a hosted DB has lost an identity, the socket handshake returns `AUTH_INVALID` with a non-sensitive hosted-rejection flag. The browser stops authenticated retries immediately, persists the rejection and remains stopped after reload. Transient outages still reconnect normally. Cached history/drafts remain until the user chooses **Reset identity and re-register**. The warning states that reset clears this backend's local data. **Backend settings → Drafts from the previous identity** lets users copy queued text first. Reset clears old cursors, pending acknowledgements and outbox so stale messages are never silently replayed into a new server history. Register again with a callsign and the private invitation; a new device token is issued. Ordinary tabs share identity; reload any other open tabs after resetting. No old server history is restored.
+
+Public verification, still pending:
+
+1. Deploy the reviewed commit to Free. Check `/api/health` reports ready SQLite, hosted mode, `storageMode: ephemeral`, invite policy. Confirm real TLS/WSS, HSTS/CSP and the actual configured public origin. Verify actual proxy behavior as above.
+2. In two distinct profiles, reject missing/wrong invitations, register with the private code, confirm the temporary-storage notice before/after login and exchange general/DM messages and SOS/receipts. Reject hostile HTTP/WebSocket Origins. Verify public HTTP redirects and spoofed forwarding headers cannot bypass policy. Never put invitations in screenshots or request logs.
+3. Keep both profiles open and restart/redeploy the **hosted demonstration only**. After reconnect, verify the stale-identity warning, no retry loop, warning survives reload, optional draft copying, explicit reset, invitation required again, and successful fresh messaging with sequence/history reset. Also test sleep/wake when practical. Do not delete LAN data.
+4. Judge guide and final submission receive the **actual tested** public URL only then. Confirm private invitation delivery. Mark Task 29.3/parent 29 and Checkpoint 32 only after their full specified public checks pass; this preparation does not complete them.
+
+Repeatable local substitute (not public sign-off): `npm run build` then `node scripts/verify-render-free-browser.mjs`. It starts production Express behind a real local TLS/WSS proxy, registers two isolated Chrome contexts, closes and deletes only its disposable SQLite test directory, restarts, exercises stale-identity recovery/reload/re-registration and verifies fresh messaging. Chrome is required; test-only certificate trust bypass is confined to this local runner.
 
 ## Local production and LAN commands
 
@@ -98,17 +108,18 @@ For an existing VM, bind the application port to loopback and terminate HTTPS wi
 
 `GET /api/health` is public, uncached and intentionally excluded from HTTP API rate limits. It reports `status: ok`, `database: ready`, app/mode/registration policy and uptime, without storage paths or secrets. Production startup checks configuration/assets, and verifies SQLite can open/schema-initialize before listening. Port binding failures exit nonzero with a generic operational message. SIGTERM/SIGINT close sockets, HTTP and SQLite; a 10-second upper shutdown deadline prevents indefinite hangs.
 
-Back up using better-sqlite3's backup API under the service account, to a private path with sufficient space, or stop the service and copy the complete cold database. Test restoration into a separate path before relying on backups. Main file alone while a WAL is active is not a valid backup procedure. Do not restore arbitrary provider disk snapshots over a running database. Monitor free disk space and database/WAL size.
+**Durable LAN storage only:** Back up using better-sqlite3's backup API under the service account, to a private path with sufficient space, or stop the service and copy the complete cold database. Test restoration into a separate path before relying on backups. Main file alone while a WAL is active is not a valid backup procedure. Do not restore arbitrary provider disk snapshots over a running database. Monitor free disk space and database/WAL size.
 
-Caps do not automatically delete history, reset users or reserve SOS capacity. Rejections are visible; at capacity, contact the operator. For a public demo, close registration first, archive/back up privately and obtain owner authorization for any data reset. Use a different database/volume for public fictional data than for the owner's LAN communications. Never ship the local `data/` directory or copy live participant data into the image.
+Caps do not automatically delete history, reset users or reserve SOS capacity. Rejections are visible; at capacity, contact the operator. For LAN data, close registration and back up privately before an authorized reset. Render Free demonstration resets can occur without notice; its local filesystem is not a backup. Use a different database/volume for public fictional data than for the owner's LAN communications. Never ship the local `data/` directory or copy live participant data into the image.
 
-## Approval and release gates
+## Release gates
 
-- [ ] Owner approves hosting provider and any recurring cost.
-- [ ] Owner approves repository name/visibility and public release, including commit metadata and approved screenshots.
-- [ ] Real public HTTPS/WSS deployment passes checks, including persistence after redeploy and proxy trust.
+- [x] Owner approved Render Free, $0, no paid disk/subscription, public `deadnet`, branch `main`.
+- [x] Anonymous GitHub API confirms public `dlyte001/deadnet`, default branch `main`.
+- [ ] Final adaptation pushed and fresh public clone/build verified.
+- [ ] Actual public HTTPS/WSS, ingress trust and hosted-reset recovery verified.
 - [ ] Private judge invitation delivery confirmed.
-- [ ] Final video recorded, reviewed and publicly accessible as required by organizer rules.
+- [ ] Final video recorded and public playback verified.
 - [ ] Actual Devpost submission completed and verified separately.
 
-Deployment and publishing are explicitly outside this preparation commit. Phase 8 is not started.
+Checkpoint 32 remains unchecked; Phase 8 is not started. Historical Kiro and Phase 4–7 evidence remains intact.

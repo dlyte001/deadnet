@@ -83,6 +83,7 @@ export interface StatsResponse {
   sosBroadcasts: number;
   unacknowledgedCriticalSos: number;
   deploymentMode: string;
+  storageMode?: "persistent" | "ephemeral";
   localServer: { host: string; port: number; protocol: string };
   uptimeSeconds: number;
 }

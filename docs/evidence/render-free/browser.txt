@@ -1,0 +1,22 @@
+{
+  "scope": "local TLS proxy + production Express + disposable Chrome/SQLite; not public hosting",
+  "checks": {
+    "invitationRequired": true,
+    "hostedNoticesBeforeAndAfterRegistration": true,
+    "actualHttpsAndWebSocketMessaging": true,
+    "sqliteHealth": true,
+    "hsts": true,
+    "csp": true,
+    "rawHttpRejected": true,
+    "unfinishedNavigationHidden": true,
+    "ephemeralNotice": true,
+    "realDatabaseReset": true,
+    "staleIdentityStops": true,
+    "reloadKeepsRecovery": true,
+    "invitationStillRequiredAfterReset": true,
+    "newIdentityMessaging": true,
+    "oldHistoryClearedOnlyByUser": true,
+    "publicDeployment": false
+  }
+}
+Evidence: docs/evidence/render-free

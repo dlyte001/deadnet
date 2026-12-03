@@ -6,4 +6,4 @@ Kiro produced the requirements, architecture/design, task plan, steering, hook c
 
 Vitest and fast-check test shared invariants, backend authorization/transactions, persistence engines and components. Chrome acceptance runs use the built Express app, real browser storage/sockets and isolated SQLite files. Separate owner-reported Fedora/phone messaging confirms the narrower physical LAN flow.
 
-Hosted preparation adds explicit origin/proxy trust, invitations, limits and security headers. The architecture remains one long-running Node process with persistent SQLite. No external account deployment has yet occurred.
+Hosted preparation adds explicit origin/proxy trust, invitations, limits and security headers. The architecture remains one long-running Node process with SQLite: durable local files in LAN mode and explicitly temporary files for the $0 Render Free demonstration. Rejected hosted identities stop retrying and can re-register with an invitation after resets. No external account deployment has yet occurred.
