@@ -1,0 +1,124 @@
+[1/2] STEP 1/11: FROM node:22-bookworm-slim AS build
+[1/2] STEP 2/11: WORKDIR /app
+--> Using cache 77d43d9ba71a456b503fe61dcb41dfb9485d9139fc59c8c948915903b10871b3
+--> 77d43d9ba71a
+[1/2] STEP 3/11: RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
+--> Using cache ce06139e6e2812801d5356ad5dc6010108c7b3d5aed5372a7fd8ab921fc6c6c7
+--> ce06139e6e28
+[1/2] STEP 4/11: COPY package.json package-lock.json ./
+--> Using cache 5217cb68235674b0d8c4a84c48f9b4803cafe55d68f9110561415692cd0a0eae
+--> 5217cb682356
+[1/2] STEP 5/11: COPY packages/shared/package.json packages/shared/package.json
+--> Using cache 1706183b481e3cc63212e42d80087b03a90fe77bd87f7d4a45c8146e17addf24
+--> 1706183b481e
+[1/2] STEP 6/11: COPY packages/backend/package.json packages/backend/package.json
+--> Using cache 3addcb87ba93b09827dfb9e2966491bbc48c89afa33d0c75e4a014bacfa23c81
+--> 3addcb87ba93
+[1/2] STEP 7/11: COPY packages/frontend/package.json packages/frontend/package.json
+--> Using cache 1452c66d44130f4f5c21ad41b268a389f3ca0c61edf8fde2d533ddd299790a80
+--> 1452c66d4413
+[1/2] STEP 8/11: RUN npm ci
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 489 packages, and audited 493 packages in 1m
+
+108 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+--> 8500ff8df432
+[1/2] STEP 9/11: COPY tsconfig.base.json ./
+--> 86d5e83c11c3
+[1/2] STEP 10/11: COPY packages ./packages
+--> eaaeb2982c3d
+[1/2] STEP 11/11: RUN npm run build && npm prune --omit=dev --ignore-scripts
+
+> deadnet@0.1.0 build
+> npm run build -w @deadnet/shared && npm run build -w @deadnet/backend && npm run build -w @deadnet/frontend
+
+
+> @deadnet/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @deadnet/backend@0.1.0 build
+> tsc -p tsconfig.json && cp src/db/schema.sql dist/db/schema.sql
+
+
+> @deadnet/frontend@0.1.0 build
+> tsc -p tsconfig.json --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+../../node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 2371 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.64 kB │ gzip:   0.35 kB
+dist/assets/network-graph-CINQMSLb.css   15.08 kB │ gzip:   2.74 kB
+dist/assets/index-DV5cMSXy.css           18.95 kB │ gzip:   4.68 kB
+dist/assets/index-DJurOJO-.js           238.73 kB │ gzip:  69.69 kB
+dist/assets/network-graph-CiQva-8L.js   392.26 kB │ gzip: 132.35 kB
+✓ built in 4.73s
+
+up to date, audited 167 packages in 2s
+
+29 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+--> aa386fed2463
+[2/2] STEP 1/17: FROM node:22-bookworm-slim AS runtime
+[2/2] STEP 2/17: ENV NODE_ENV=production HOST=0.0.0.0 PORT=4000 DB_PATH=/app/data/deadnet.sqlite DEPLOYMENT_MODE=lan
+--> 723bcaa7df73
+[2/2] STEP 3/17: WORKDIR /app
+--> d96bc50ec6a1
+[2/2] STEP 4/17: COPY LICENSE ./LICENSE
+--> 8f2767684f79
+[2/2] STEP 5/17: COPY --from=build --chown=node:node /app/package*.json ./
+--> 143dd418eb07
+[2/2] STEP 6/17: COPY --from=build --chown=node:node /app/node_modules ./node_modules
+--> b811c231919e
+[2/2] STEP 7/17: COPY --from=build --chown=node:node /app/packages/shared/package.json ./packages/shared/package.json
+--> 9eeb990c7dc7
+[2/2] STEP 8/17: COPY --from=build --chown=node:node /app/packages/shared/dist ./packages/shared/dist
+--> 7415adc673f5
+[2/2] STEP 9/17: COPY --from=build --chown=node:node /app/packages/backend/package.json ./packages/backend/package.json
+--> 3a5b8a551ae6
+[2/2] STEP 10/17: COPY --from=build --chown=node:node /app/packages/backend/dist ./packages/backend/dist
+--> 8066396f27b9
+[2/2] STEP 11/17: COPY --from=build --chown=node:node /app/packages/frontend/package.json ./packages/frontend/package.json
+--> 83021a6c91ca
+[2/2] STEP 12/17: COPY --from=build --chown=node:node /app/packages/frontend/dist ./packages/frontend/dist
+--> 50dd04003741
+[2/2] STEP 13/17: RUN mkdir -p /app/data && chown node:node /app/data
+--> 89c64000ab66
+[2/2] STEP 14/17: USER node
+--> bb02ddd09ced
+[2/2] STEP 15/17: EXPOSE 4000
+--> 6aad338b2669
+[2/2] STEP 16/17: HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+--> 7c1ccde8bdc7
+[2/2] STEP 17/17: CMD ["node", "packages/backend/dist/index.js"]
+[2/2] COMMIT deadnet:phase7
+--> 00bfca03247a
+Successfully tagged localhost/deadnet:phase7
+00bfca03247a2ce9ef42fce46a9f6828284317dcbd0b5bddae147265a2257543

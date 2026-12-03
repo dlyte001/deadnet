@@ -1,0 +1,86 @@
+
+> deadnet@0.1.0 test
+> vitest --run
+
+
+ RUN  v5.1.2 /home/dlyte/Projects/deadnet
+
+ ✓ packages/backend/src/__tests__/presence-ratelimit.spec.ts (8 tests) 1480ms
+   ✓ multi-socket presence (Task 13.2) (2)
+     ✓ a device with two sockets stays connected after one closes 516ms
+   ✓ rate limiting (Task 13.1) (3)
+     ✓ other devices are not affected by one device's rate limit 384ms
+ ✓ packages/backend/src/__tests__/acks-sync.spec.ts (9 tests) 1637ms
+   ✓ ack:received durable acknowledgements (Task 12.1; Property 7) (3)
+     ✓ records a delivery receipt, notifies the sender, and is idempotent 311ms
+   ✓ sync:request gap recovery (Task 12.2) (6)
+     ✓ bound pagination: hasMore triggers follow-up requests 591ms
+ ✓ packages/backend/src/__tests__/messaging.spec.ts (10 tests) 1975ms
+   ✓ idempotent submission (Task 10.2; Properties 5/6) (4)
+     ✓ duplicate submission (same sender, identical payload) returns the original ack without rebroadcast 667ms
+   ✓ direct messaging and three-device authorization (Task 10.3; Req 5.1-5.3) (3)
+     ✓ delivers DMs only to the conversation participant 365ms
+ ✓ packages/backend/src/__tests__/deployment-security.spec.ts (10 tests) 3150ms
+   ✓ limits API floods despite spoofed forwarded IPs and keeps health probes available 2402ms
+ ✓ packages/shared/src/__tests__/sync.test.ts (19 tests) 1359ms
+   ✓ findGaps (3)
+     ✓ gaps always lie between the cursor and the maximum received 1072ms
+ ✓ packages/backend/src/__tests__/sos.spec.ts (6 tests) 1159ms
+   ✓ sos:submit (4)
+     ✓ persists, acknowledges and distributes an SOS to all devices 361ms
+     ✓ duplicate SOS submission is idempotent without redistribution 350ms
+ ✓ packages/shared/src/__tests__/routing.test.ts (11 tests) 1170ms
+   ✓ computeRoute (BFS shortest path) (8)
+     ✓ every produced route is valid, simple and shortest (BFS level bound) 406ms
+     ✓ route recomputation after node failure is deterministic and valid 322ms
+ ✓ packages/backend/src/__tests__/channels.spec.ts (7 tests) 977ms
+   ✓ channels (7)
+     ✓ creates a channel and auto-joins the creator 327ms
+ ✓ packages/frontend/src/__tests__/session.test.tsx (6 tests) 1112ms
+ ✓ packages/backend/src/__tests__/phase6-reliability.spec.ts (5 tests) 1068ms
+   ✓ repairs sender delivery counts through sync even when its history cursor is already current 564ms
+ ✓ packages/frontend/src/__tests__/network-pages.test.tsx (7 tests) 4896ms
+   ✓ live map (3)
+     ✓ renders genuine connected devices, selection details and the server-mediated legend 705ms
+     ✓ validates configured LAN address and copies it, with clipboard fallback 418ms
+   ✓ local simulator (4)
+     ✓ supports scenarios A, B, C and recalculates route/hop metrics 1075ms
+     ✓ adds/removes a node and links, and restores a failed relay 1478ms
+     ✓ animates hops to delivery entirely offline without calling transport or persistence 379ms
+     ✓ honors reduced motion and exposes responsive zoom/fit controls 588ms
+ ✓ packages/frontend/src/__tests__/components.test.tsx (18 tests) 4401ms
+   ✓ command centre UI (15)
+     ✓ renders status palette, prototype, empty, error and modal 414ms
+     ✓ navigation at 767px honors mobile <=768 and desktop >768 537ms
+     ✓ navigation at 768px honors mobile <=768 and desktop >768 310ms
+     ✓ stored identity bypasses registration and all seven routes resolve 983ms
+     ✓ Feature: deadnet, Property 14 — generated hostile content stays literal 610ms
+ ✓ packages/frontend/src/__tests__/client-integration.spec.ts (3 tests) 786ms
+   ✓ two devices: offline queue, ordered durable flush, delivery receipts, duplicate retry and DM 623ms
+ ✓ packages/shared/src/__tests__/dedupe.test.ts (12 tests) 662ms
+ ✓ packages/backend/src/__tests__/registration.spec.ts (9 tests) 950ms
+ ✓ packages/shared/src/__tests__/simulation.test.ts (11 tests) 540ms
+   ✓ isolated simulation state (11)
+     ✓ Feature: deadnet, simulation state invariants — graph edits preserve valid references and simulation labels 439ms
+ ✓ packages/shared/src/__tests__/authz.test.ts (10 tests) 125ms
+ ✓ packages/shared/src/__tests__/streams.test.ts (5 tests) 275ms
+ ✓ packages/frontend/src/__tests__/persistence.test.ts (11 tests) 10877ms
+   ✓ universal outbox (4)
+     ✓ Feature: deadnet, Property 5 — order and removal only after durable acknowledgement 2681ms
+     ✓ a lost persistence acknowledgement retains the entry and retries the same identifier 8018ms
+ ✓ packages/shared/src/__tests__/schemas.test.ts (19 tests) 215ms
+ ✓ packages/frontend/src/__tests__/topology.test.ts (8 tests) 128ms
+ ✓ packages/shared/src/__tests__/sos.test.ts (7 tests) 548ms
+ ✓ packages/backend/src/__tests__/database.spec.ts (8 tests) 107ms
+ ✓ packages/shared/src/__tests__/ratelimit.test.ts (7 tests) 57ms
+ ✓ packages/frontend/src/__tests__/palette.test.ts (2 tests) 38ms
+ ✓ packages/shared/src/__tests__/smoke.test.ts (5 tests) 42ms
+ ✓ packages/backend/src/__tests__/restart-persistence.spec.ts (1 test) 22ms
+
+ Test Files  27 passed (27)
+      Tests  234 passed (234)
+   Start at  07:24:14
+   Duration  13.93s (tests 55%, import 27%, environment 13%, transform 4%, setup 1%, worker 1%)
+
+    Isolate  27 workers spawned · ~1.03s startup each (spawn + environment, per file)
+             at least ~2.96s faster with isolate: false — reuses workers across files instead of one per file

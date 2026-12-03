@@ -20,6 +20,7 @@ export function createHarness(
   dbPath = ":memory:",
   options: {
     strictRegistration?: boolean;
+    allowedOrigins?: string[];
     rateLimiterOptions?: import("../limiter.js").RateLimiterOptions;
   } = {},
 ): TestHarness {
@@ -30,6 +31,7 @@ export function createHarness(
     deploymentMode: "lan",
     staticDir: "/nonexistent",
     trustProxy: false,
+    allowedOrigins: options.allowedOrigins,
     rateLimiterOptions: {
       ...(options.strictRegistration
         ? {}
@@ -53,6 +55,7 @@ export async function startHarness(
   dbPath = ":memory:",
   options: {
     strictRegistration?: boolean;
+    allowedOrigins?: string[];
     rateLimiterOptions?: import("../limiter.js").RateLimiterOptions;
   } = {},
 ): Promise<TestHarness> {

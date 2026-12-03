@@ -1,0 +1,10 @@
+{
+  "scope": {
+    "workingFiles": 212,
+    "historicalTextBlobs": 222,
+    "archiveMembers": 24
+  },
+  "findings": [],
+  "result": "PASS",
+  "limitations": "Heuristic text/archive/history scan; no OCR, remote secret validation or guarantee. Owner must approve metadata and screenshots."
+}

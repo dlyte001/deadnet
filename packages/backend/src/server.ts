@@ -2,6 +2,7 @@
  * DEADNET server factory: one process hosting REST, Socket.IO and the
  * production frontend (Requirements 15.1, 15.2).
  */
+import { networkPolicy, type SecurityConfig } from "./security.js";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
@@ -14,7 +15,7 @@ import { RateLimiter, type RateLimiterOptions } from "./limiter.js";
 import { PresenceTracker } from "./presence.js";
 import { createSocketServer } from "./socket/setup.js";
 
-export interface ServerEnv {
+export interface ServerEnv extends SecurityConfig {
   host: string;
   port: number;
   dbPath: string;
@@ -35,7 +36,8 @@ export interface DeadnetServer {
 }
 
 export function createDeadnetServer(env: ServerEnv): DeadnetServer {
-  const db = new DeadnetDatabase(env.dbPath);
+  const db = new DeadnetDatabase(env.dbPath, { maxMessages: env.maxMessages ?? 20000, maxDbBytes: env.maxDbBytes ?? 268435456 });
+  const policy = networkPolicy(env, env.deploymentMode === "hosted", env.trustProxy);
   const auth = new Authenticator(db);
   const limiter = new RateLimiter(env.rateLimiterOptions);
   const presence = new PresenceTracker();
@@ -43,30 +45,45 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
   const startedAt = Date.now();
 
   app.disable("x-powered-by");
-  app.use("/api", (_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
-  // Backend selection in Settings may target another trusted LAN origin.
-  // Authentication uses explicit bearer tokens, never ambient cookies.
+  app.set("trust proxy", policy.trust);
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    const connections = ["'self'", ...[env.publicOrigin, ...(env.allowedOrigins ?? [])].filter(Boolean).flatMap(origin => [origin!, origin!.replace(/^http/, "ws")])];
+    res.setHeader("Content-Security-Policy", `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ${connections.join(" ")}; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
+    if (policy.hosted && policy.secure(req)) res.setHeader("Strict-Transport-Security", "max-age=31536000");
+    // Local health probes may use HTTP. All other hosted traffic must pass trusted TLS termination.
+    if (policy.hosted && req.path !== "/api/health" && !policy.secure(req)) {
+      res.status(426).json({ error: { code: "HTTPS_REQUIRED", message: "Use the public HTTPS demonstration address" } }); return;
+    }
+    next();
+  });
   app.use("/api", (req, res, next) => {
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cache-Control", "no-store");
+    if (!policy.originAllowed(req, req.headers.origin)) {
+      res.status(403).json({ error: { code: "ORIGIN_DENIED", message: "Origin is not allowed" } }); return;
+    }
+    if (req.headers.origin) { res.setHeader("Access-Control-Allow-Origin", req.headers.origin); res.vary("Origin"); }
     res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    if (req.path !== "/health") {
+      const rate = limiter.check("http", policy.clientIp(req));
+      if (!rate.allowed) { res.setHeader("Retry-After", String(Math.ceil(rate.retryAfterMs / 1000))); res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many requests; try again shortly" } }); return; }
+    }
     if (req.method === "OPTIONS") { res.sendStatus(204); return; }
     next();
   });
   app.use(express.json({ limit: "8kb" }));
-  if (env.trustProxy) {
-    app.set("trust proxy", 1);
-  }
 
   const scope: RequestScope = {
     db,
     auth,
     limiter,
     presence,
-    clientIp: (req) =>
-      env.trustProxy && typeof req.headers["x-forwarded-for"] === "string"
-        ? req.headers["x-forwarded-for"].split(",")[0]!.trim()
-        : req.ip ?? req.socket.remoteAddress ?? "unknown",
+    clientIp: policy.clientIp,
+    security: env,
     startedAt,
     deploymentMode: env.deploymentMode,
     host: env.host,
@@ -94,11 +111,16 @@ export function createDeadnetServer(env: ServerEnv): DeadnetServer {
   });
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    res.status(400).json({ error: { code: "VALIDATION_ERROR", message: err.message } });
+    const status = (err as { status?: number }).status;
+    const validation = status === 400 || status === 413;
+    res.status(validation ? status : 500).json({ error: {
+      code: validation ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
+      message: status === 413 ? "Request exceeds the 8 KiB limit" : validation ? "Malformed request body" : "Request could not be completed",
+    } });
   });
 
   const httpServer = createServer(app);
-  const io = createSocketServer(httpServer, { db, auth, limiter, presence });
+  const io = createSocketServer(httpServer, { db, auth, limiter, presence, policy, maxConnections: env.maxConnections ?? 100 });
 
   const server: DeadnetServer = {
     app,

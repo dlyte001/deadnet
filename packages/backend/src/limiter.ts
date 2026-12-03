@@ -9,7 +9,7 @@ import {
   type RateLimitState,
 } from "@deadnet/shared";
 
-export type RateEvent = "messaging" | "sos" | "registration";
+export type RateEvent = "messaging" | "sos" | "registration" | "http" | "control" | "connect";
 
 export interface RateLimiterOptions {
   /** Override the registration limit (tests registering many devices). */
@@ -27,7 +27,9 @@ export class RateLimiter {
     messaging: RATE_LIMITS.messaging,
     sos: RATE_LIMITS.sos,
     registration: RATE_LIMITS.registration,
-    ...({} as Record<never, never>),
+    http: { limit: 600, windowMs: 60000 },
+    control: { limit: 300, windowMs: 60000 },
+    connect: { limit: 60, windowMs: 60000 },
   };
 
   constructor(private readonly options: RateLimiterOptions = {}) {
@@ -46,11 +48,16 @@ export class RateLimiter {
     allowed: boolean;
     retryAfterMs: number;
   } {
+    const now = Date.now();
+    // Prune expired keys; cap cardinality without evicting active limits.
+    const windows = new Map([...this.state.windows].filter(([, times]) => (times.at(-1) ?? 0) > now - 60000));
+    this.state = { windows };
+    if (!windows.has(`${event}:${key}`) && windows.size >= 10000) return { allowed: false, retryAfterMs: 60000 };
     const { limit, windowMs } = this.limits[event];
     const decision = applyRateLimit(
       this.state,
       `${event}:${key}`,
-      Date.now(),
+      now,
       limit,
       windowMs,
     );

@@ -70,10 +70,10 @@ it("offline SOS recovers through sync once, buffers live arrivals and restores p
 });
 
 it("backend selection supports bearer-authenticated cross-origin REST preflight", async () => {
-  harness = await startHarness();
+  harness = await startHarness(":memory:", { allowedOrigins: ["http://another-lan-host:5173"] });
   const response = await fetch(`${harness.baseUrl}/api/username`, { method: "OPTIONS", headers: { Origin: "http://another-lan-host:5173", "Access-Control-Request-Headers": "authorization,content-type" } });
   expect(response.status).toBe(204);
-  expect(response.headers.get("access-control-allow-origin")).toBe("*");
+  expect(response.headers.get("access-control-allow-origin")).toBe("http://another-lan-host:5173");
   const protectedResponse = await fetch(`${harness.baseUrl}/api/devices`);
   expect(protectedResponse.status).toBe(401);
 });

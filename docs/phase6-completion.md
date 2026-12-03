@@ -6,7 +6,7 @@ The original Kiro specifications, steering, hooks, source archives, prior verifi
 
 ## Acceptance and evidence
 
-**Automated acceptance passed through Checkpoint 28. Physical two-device Wi-Fi verification remains outstanding.**
+**Automated acceptance passed through Checkpoint 28. Owner-performed physical messaging verification is recorded in the update below; broader physical SOS/recovery checks remain outstanding.**
 
 | Final verification | Actual result |
 | --- | --- |
@@ -80,9 +80,15 @@ Security boundary review references: [Socket.IO CORS guidance](https://socket.io
 
 **Deployment readiness:** suitable for a supervised trusted-LAN prototype demonstration after the physical checklist below passes. Automated local MVP acceptance is distinct from unattended public-service readiness. Safety disclosures remain visible; delivery is not guaranteed and the prototype does not contact emergency services.
 
-## Physical Wi-Fi LAN checklist — NOT PERFORMED by the owner
+## Owner-performed physical LAN update — December 3, 2026
 
-All boxes remain unchecked. Two authenticated Chrome contexts on one computer do not verify physical radios, router isolation, Fedora's firewall or mobile browsers.
+After Phase 6 acceptance, the owner reported a successful Fedora laptop–smartphone test and supplied screenshot evidence described in the Phase 7 request. The smartphone accessed `http://10.40.85.106:4000`, reported no internet connection/browser network offline, while DEADNET reported local server connected. Coordinator and FieldMedic exchanged direct messages with `1/1 delivered` recipient confirmation. This is owner-performed physical messaging evidence, separate from Codex's automated Chrome sessions. The screenshot binaries were not attached to this continuation; Codex records the owner's report without claiming to have independently inspected those images. See [the evidence note](evidence/phase7/owner-lan-verification.md).
+
+This confirms the reported physical LAN access and DM flow without internet. It does **not** confirm physical SOS, backend restart recovery or offline outbox synchronization. Browser network offline is not equivalent to local-server disconnection. Historic Phase 6 JSON/results retain their original pre-owner-test status rather than being retroactively rewritten.
+
+## Physical Wi-Fi LAN checklist — messaging confirmed; broader checks pending
+
+The broader multi-part checklist below remains unchecked because each item includes steps beyond the owner's narrow confirmed messaging test. Two authenticated Chrome contexts on one computer remain distinct from physical testing.
 
 1. [ ] Install dependencies and build while internet is available: `npm ci` then `npm run build`. Keep Fedora on AC power and disable sleep for the demonstration. Connect Fedora and two physical devices to the same trusted Wi-Fi router; disable guest/client isolation.
 2. [ ] Find Fedora's Wi-Fi IPv4 address with `ip -4 address` (or `hostname -I`); choose the Wi-Fi interface's private IPv4 address, not loopback, Docker, VPN or `0.0.0.0`.
@@ -100,4 +106,4 @@ Firewall command semantics were checked against the [firewalld command manual](h
 
 ## Git and stopping point
 
-The requested commit message is `test(integration): verify DEADNET end-to-end reliability`. This report and its evidence are included in that commit; the final response supplies the resulting hash so the report does not require a self-referential commit hash. No push is requested or performed. Phase 7 and Phase 8 task markers remain untouched. Physical LAN approval remains outstanding.
+The requested commit message is `test(integration): verify DEADNET end-to-end reliability`. This report and its evidence are included in that commit; the final response supplies the resulting hash so the report does not require a self-referential commit hash. No push is requested or performed. At that checkpoint, Phase 7 and Phase 8 task markers remained untouched. Broader physical SOS/restart/outbox approval remains outstanding; owner-performed physical messaging is recorded above.

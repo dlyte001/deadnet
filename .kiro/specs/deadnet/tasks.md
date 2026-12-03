@@ -402,12 +402,12 @@ Implementation language: **TypeScript** (per the design document's explicit stac
 ### Phase 7: Deployment and Documentation
 
 - [ ] 29. Production build and deployment modes (P0)
-  - [ ] 29.1 Production build wiring
+  - [x] 29.1 Production build wiring
     - `npm run build` produces the frontend bundle served by Express from one origin; `npm start` boots the production server with env config.
     - Verify: clean clone → `npm ci && npm run build && npm start` → browse to `HOST:PORT`.
     - _Requirements: 15.1, 15.2, 19.7_
 
-  - [ ] 29.2 Local LAN Mode setup
+  - [x] 29.2 Local LAN Mode setup
     - `DEPLOYMENT_MODE=lan` on a LAN machine; devices reach the backend over plain HTTP; Network Map shows the LAN address; no external requests.
     - Verify: manual two-device LAN smoke test documented in README.
     - _Requirements: 15.1, 15.3, 19.1_
@@ -417,29 +417,29 @@ Implementation language: **TypeScript** (per the design document's explicit stac
     - Verify: hosted-mode UI flag test.
     - _Requirements: 19.2, 19.3, 19.4_
 
-- [ ] 30. Documentation (P0)
-  - [ ] 30.1 README
+- [x] 30. Documentation (P0)
+  - [x] 30.1 README
     - Installation, run, test instructions for local network setup; three-command judge setup.
     - _Requirements: 20.2, 19.6_
 
-  - [ ] 30.2 Architecture documentation
+  - [x] 30.2 Architecture documentation
     - Frontend/Backend/Shared packages, data flows, stream identifiers, sequence numbers, sync model.
     - _Requirements: 20.3_
 
-  - [ ] 30.3 Kiro usage documentation
+  - [x] 30.3 Kiro usage documentation
     - Spec, steering documents, agent hooks.
     - _Requirements: 20.4_
 
-  - [ ] 30.4 Security and limitation documentation
+  - [x] 30.4 Security and limitation documentation
     - Trusted-LAN Model, no end-to-end encryption, advisory classification, secure-context limits for Service Worker/PWA on LAN IPs, 500 ms latency targets as measurable goals not guarantees.
     - _Requirements: 14.11, 18.7, 20.6, 16.6_
 
-- [ ] 31. Submission materials (P0)
-  - [ ] 31.1 Demo script and video script
+- [x] 31. Submission materials (P0)
+  - [x] 31.1 Demo script and video script
     - Demonstration script covering LAN mode, SOS, offline queue, simulator, hosted mode.
     - _Requirements: 19.6_
 
-  - [ ] 31.2 Judge testing instructions and submission checklist
+  - [x] 31.2 Judge testing instructions and submission checklist
     - Feature overview, setup instructions, checklist verifying all P0 requirements demonstrable.
     - _Requirements: 19.6_
 
@@ -550,4 +550,13 @@ This continuation stops at Checkpoint 26. No later-phase tasks were marked compl
 
 Following owner approval through Phase 5 commit `6763fd8`, Codex completed and verified Tasks 27.1–27.8 and the automated acceptance boundary at Checkpoint 28. All 213 existing tests remain, with 10 focused regressions added (223 passing tests in 26 files). Build, typecheck, lint, dependency audit (zero vulnerabilities) and whitespace checks pass. The production Chrome runner verifies three isolated authenticated browser contexts, actual transport loss/backend process kill and restart, durable queue/receipt recovery, DM and membership authorization, all SOS levels, human confirmation, SQLite rollback, security boundaries, 28 page/viewport combinations and simulator isolation. Source, results and screenshots are linked from `docs/phase6-completion.md` and `docs/evidence/phase6/`.
 
-Task 27.1 uses the specified simulated browser clients against an isolated local backend. **Physical two-device Wi-Fi testing has NOT been performed by the owner**; its checklist remains unchecked in the completion report. Cold offline reload is unsupported without a service worker. Checkpoint 28 records automated MVP acceptance, not physical LAN sign-off or public deployment readiness. No Phase 7 or Phase 8 task is marked complete by this continuation. Existing Kiro specifications, steering, hooks, archives and prior evidence are preserved.
+Task 27.1 uses the specified simulated browser clients against an isolated local backend. **At Checkpoint 28, physical two-device Wi-Fi testing had not yet been reported by the owner**; the broader checklist remained unchecked. The subsequent owner-confirmed physical messaging test is recorded in the Phase 7 update below and the updated completion report. Cold offline reload is unsupported without a service worker. Checkpoint 28 records automated MVP acceptance, not physical LAN sign-off or public deployment readiness. No Phase 7 or Phase 8 task is marked complete by this continuation. Existing Kiro specifications, steering, hooks, archives and prior evidence are preserved.
+
+
+## Phase 7 Codex preparation — December 3, 2026
+
+After owner approval of Checkpoint 28 (`dd1a448`), Codex prepared single-process Node/SQLite deployment, strict origin/proxy/HTTPS/invitation boundaries, bounded demo resources, security headers, readiness and graceful lifecycle handling. Native production LAN and local TLS/WSS browser verification pass; 234 automated tests pass (223 retained cases plus 11 focused deployment/UI cases). One existing wildcard-CORS expectation was corrected to an explicitly configured origin and documented in `docs/phase7-preparation.md`.
+
+Tasks 29.1–29.2, 30.1–30.4 and 31.1–31.2 are verified preparation/documentation work. The owner confirmed Fedora laptop–smartphone direct messaging without internet on December 3, including a 1/1 receipt. This narrow physical test does not confirm physical SOS, backend restart or outbox recovery; historic automated evidence is preserved separately. README/runbooks, genuine Kiro attribution, all twelve submission drafts, the 2:45 video script and release evidence are complete as preparation.
+
+Task 29.3 is prepared and locally tested but remains unchecked until a real public HTTPS deployment is approved and verified. Parent 29 and Checkpoint 32 remain unchecked: provider/cost approval, public repository release, real deployment checks and final recorded/public submission materials are outstanding. No Devpost submission, public deployment, paid resource, Git history rewrite or Phase 8 implementation occurred. See `docs/phase7-preparation.md` for actual results, environment/deployment instructions, security limitations and approval gates.

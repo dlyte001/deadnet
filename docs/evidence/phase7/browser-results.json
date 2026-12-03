@@ -1,0 +1,284 @@
+{
+  "environment": {
+    "application": "built Express single-origin application",
+    "browser": "Chrome headless, isolated authenticated contexts",
+    "database": "disposable file-backed SQLite",
+    "physicalLan": "NOT PERFORMED",
+    "coldOfflineReload": "NOT SUPPORTED; no service worker"
+  },
+  "checks": {
+    "registration and bidirectional general messaging": {
+      "devices": 3,
+      "localUiDeliveryMs": 128,
+      "delivered": "2/2",
+      "timestamp": "valid server ISO timestamp"
+    },
+    "private direct message and third-device isolation": true,
+    "channel create join leave": {
+      "liveTabs": 2,
+      "revokedTabs": 2,
+      "historicalRecovery": true,
+      "noUnauthorizedReceiptRetry": true
+    },
+    "real topology and multi-tab presence": {
+      "deviceNodes": 3,
+      "serverNodes": 1,
+      "closingOneTabKeepsDevice": true
+    },
+    "missed history SOS and pending receipt retry": {
+      "fault": "native WebSocket closed before one receipt send; Chrome network offline",
+      "pendingPersisted": true,
+      "missedMessagesRecovered": true
+    },
+    "sender current-cursor receipt repair": true,
+    "backend kill restart durable ordered queue": {
+      "queued": 3,
+      "sqliteOrder": [
+        "P6 offline ordered one",
+        "P6 offline ordered two",
+        "P6 offline SOS critical"
+      ],
+      "contiguousCursors": true
+    },
+    "lost persistence ack duplicate recovery": {
+      "durableBeforeAck": true,
+      "sqliteRows": 1,
+      "renderedRows": 1
+    },
+    "all SOS severities and human acknowledgement": {
+      "levels": 4,
+      "criticalGlobalBanner": true,
+      "humanSeparateFromDeviceReceipt": true,
+      "humanConfirmedAfterReload": true,
+      "classifier": "absent and unused"
+    },
+    "security boundaries": {
+      "hostileTextEscaped": true,
+      "invalidRestToken": 401,
+      "invalidSocketToken": true,
+      "conflictingId": true,
+      "malformedPayload": true,
+      "utf8Limit": true,
+      "rateLimit": true,
+      "noSecretsInUIOrLocalStorage": true,
+      "noStoreHeaders": true
+    },
+    "SQLite restart rollback and browser reload persistence": true,
+    "dashboard statistics match durable server counts": {
+      "devices": 3,
+      "connected": 3,
+      "messages": 78,
+      "sos": 6
+    },
+    "responsive and keyboard inspection": {
+      "pages": 7,
+      "widths": [
+        390,
+        768,
+        1024,
+        1440
+      ],
+      "horizontalOverflow": false,
+      "formLabels": true,
+      "keyboardFocusOutline": "2px"
+    },
+    "simulator A · Normal operation": {
+      "route": "A → B → D → F",
+      "outcome": "Delivered"
+    },
+    "simulator B · Relay failure": {
+      "route": "A → C → E → F",
+      "outcome": "Delivered"
+    },
+    "simulator C · Network partition": {
+      "route": "No available route",
+      "outcome": "Undeliverable"
+    },
+    "simulator restoration reset and isolation": {
+      "before": {
+        "messages": 78,
+        "sos": 6,
+        "outbox": 0,
+        "server": 78
+      },
+      "after": {
+        "messages": 78,
+        "sos": 6,
+        "outbox": 0,
+        "server": 78
+      }
+    }
+  },
+  "responsive": [
+    {
+      "route": "overview",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "messages",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "sos",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "network-map",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "simulator",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "intelligence",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "settings",
+      "width": 390,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "overview",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "messages",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "sos",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "network-map",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "simulator",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "intelligence",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "settings",
+      "width": 768,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "overview",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "messages",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "sos",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "network-map",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "simulator",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "intelligence",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "settings",
+      "width": 1024,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "overview",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "messages",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "sos",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "network-map",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "simulator",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "intelligence",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    },
+    {
+      "route": "settings",
+      "width": 1440,
+      "overflow": false,
+      "labels": true
+    }
+  ],
+  "runtimeExceptions": [],
+  "externalApplicationRequests": []
+}

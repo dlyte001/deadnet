@@ -61,7 +61,7 @@ export interface AppStore {
   /** Browser network status — informational only (never trusted). */
   browserOnline: boolean;
   setBackendUrl: (url: string) => Promise<void>;
-  register: (username: string) => Promise<void>;
+  register: (username: string, registrationCode?: string) => Promise<void>;
   resetIdentity: () => Promise<void>;
   composeMessage: (streamId: StreamId, kind: "channel" | "dm", content: string) => Promise<void>;
   composeSos: (content: string, severity: "info" | "warning" | "critical" | "life-threatening") => Promise<void>;
@@ -445,8 +445,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const register = useCallback(async (username: string) => {
-    const result = await api.register(backendUrl, username);
+  const register = useCallback(async (username: string, registrationCode?: string) => {
+    const result = await api.register(backendUrl, username, registrationCode);
     const device: DeviceIdentity = {
       deviceId: result.deviceId,
       username: result.username,

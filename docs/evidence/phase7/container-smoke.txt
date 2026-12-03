@@ -1,0 +1,12 @@
+{
+  "engine": "podman",
+  "image": "deadnet:phase7",
+  "nonRootUid": 1000,
+  "mitLicenseIncluded": true,
+  "productionFrontend": true,
+  "healthcheck": true,
+  "sqliteReady": true,
+  "persistenceAcrossContainerRestart": true,
+  "registrationAndAuthentication": true,
+  "scope": "disposable local named volume only; no public deployment"
+}

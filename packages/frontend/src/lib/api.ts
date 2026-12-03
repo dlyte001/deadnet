@@ -99,10 +99,10 @@ export interface SosListItem {
 }
 
 export const api = {
-  register: (baseUrl: string, username: string) =>
+  register: (baseUrl: string, username: string, registrationCode?: string) =>
     request<RegisterResponse>(baseUrl, "/api/register", {
       method: "POST",
-      body: JSON.stringify({ username }),
+      body: JSON.stringify({ username, ...(registrationCode ? { registrationCode } : {}) }),
     }),
 
   changeUsername: (baseUrl: string, token: string, username: string) =>

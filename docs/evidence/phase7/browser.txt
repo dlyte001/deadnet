@@ -1,0 +1,18 @@
+PASS registration and bidirectional general messaging
+PASS private direct message and third-device isolation
+PASS channel create join leave
+PASS real topology and multi-tab presence
+PASS missed history SOS and pending receipt retry
+PASS sender current-cursor receipt repair
+PASS backend kill restart durable ordered queue
+PASS lost persistence ack duplicate recovery
+PASS all SOS severities and human acknowledgement
+PASS security boundaries
+PASS SQLite restart rollback and browser reload persistence
+PASS dashboard statistics match durable server counts
+PASS responsive and keyboard inspection
+PASS simulator A · Normal operation
+PASS simulator B · Relay failure
+PASS simulator C · Network partition
+PASS simulator restoration reset and isolation
+Evidence: /tmp/deadnet-phase7-wUuMSW/evidence

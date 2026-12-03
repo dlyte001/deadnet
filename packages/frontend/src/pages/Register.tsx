@@ -1,7 +1,7 @@
 /**
  * Initial registration screen (Requirements 2.1-2.4, 2.10, 2.13).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Radiation } from "lucide-react";
 import { useApp } from "../state/store.js";
 import { Button, ErrorState, Field, PrototypeLabel, TextInput } from "../components/ui.js";
@@ -16,7 +16,14 @@ export function validateUsername(name: string): string | null {
 }
 
 export function RegisterScreen() {
-  const { register, phase, resetIdentity, identity } = useApp();
+  const { register, phase, resetIdentity, identity, backendUrl } = useApp();
+  const [registrationCode, setRegistrationCode] = useState("");
+  const [configuration, setConfiguration] = useState<{ deploymentMode?: string; registrationMode?: string }>({});
+  useEffect(() => {
+    let active = true;
+    void fetch(`${backendUrl}/api/health`).then(r => r.json()).then(value => { if (active) setConfiguration(value); }).catch(() => {});
+    return () => { active = false; };
+  }, [backendUrl]);
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,7 +41,9 @@ export function RegisterScreen() {
     setError(null);
     setBusy(true);
     try {
-      await register(username.trim());
+      if (registrationCode) await register(username.trim(), registrationCode);
+      else await register(username.trim());
+      setRegistrationCode("");
     } catch (err) {
       setError((err as Error).message || "Registration failed. Check the server address in Settings.");
     } finally {
@@ -57,6 +66,8 @@ export function RegisterScreen() {
           </div>
         </div>
 
+        {configuration.deploymentMode === "hosted" && <p role="note" className="mb-4 rounded border border-primary/40 p-3 text-sm text-slate-300">Public demonstration — internet required. LAN mode is the intended internet-independent deployment. Use fictional names and messages only; do not enter confidential or real emergency information.</p>}
+        {configuration.registrationMode === "closed" && <p role="status" className="mb-3 text-primary">New registrations are closed. Contact the demonstration operator.</p>}
         {authFailed ? (
           <div className="space-y-4">
             <ErrorState
@@ -86,7 +97,8 @@ export function RegisterScreen() {
                 autoComplete="off"
               />
             </Field>
-            <Button type="submit" loading={busy} className="w-full">
+            {configuration.registrationMode === "invite" && <Field label="Demonstration access code" hint="Use the invitation supplied privately by the project owner."><TextInput type="password" autoComplete="off" value={registrationCode} onChange={event => setRegistrationCode(event.target.value)} /></Field>}
+            <Button type="submit" disabled={busy || configuration.registrationMode === "closed"} loading={busy} className="w-full">
               Connect to network
             </Button>
           </form>

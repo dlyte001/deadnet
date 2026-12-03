@@ -70,15 +70,25 @@ export interface SosBroadcastRow {
 export class DeadnetDatabase {
   readonly db: Database.Database;
 
-  constructor(dbPath: string) {
+  constructor(dbPath: string, private readonly capacity: { maxMessages: number; maxDbBytes: number } = { maxMessages: 20000, maxDbBytes: 268435456 }) {
     this.db = dbPath === ":memory:"
       ? new Database(":memory:")
       : new Database(dbPath);
     this.db.pragma("journal_mode = WAL");
     this.db.pragma("foreign_keys = ON");
     this.db.pragma("synchronous = NORMAL");
+    const pageSize = Number(this.db.pragma("page_size", { simple: true }));
+    this.db.pragma(`max_page_count = ${Math.max(1, Math.floor(capacity.maxDbBytes / pageSize))}`);
+    this.db.pragma("journal_size_limit = 8388608");
+    this.db.pragma("busy_timeout = 5000");
     this.db.exec(readFileSync(SCHEMA_PATH, "utf8"));
     this.ensureDefaultChannel();
+  }
+
+  hasStorageCapacity(): boolean {
+    const pages = Number(this.db.pragma("page_count", { simple: true }));
+    const size = Number(this.db.pragma("page_size", { simple: true }));
+    return pages * size < this.capacity.maxDbBytes;
   }
 
   close(): void {
@@ -275,6 +285,9 @@ export class DeadnetDatabase {
       classification: string;
     };
   }): { sequence: number; serverTimestamp: string } {
+    if (this.stats().messages >= this.capacity.maxMessages || !this.hasStorageCapacity()) {
+      throw Object.assign(new Error("Demonstration storage capacity reached"), { code: "CAPACITY_REACHED" });
+    }
     const serverTimestamp = new Date().toISOString();
     this.ensureStream(input.streamId);
 

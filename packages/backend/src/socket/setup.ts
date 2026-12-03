@@ -17,6 +17,7 @@ import {
   SyncRequestSchema,
   type Message,
 } from "@deadnet/shared";
+import type { networkPolicy } from "../security.js";
 import type { Authenticator } from "../auth.js";
 import { type DeadnetDatabase, type DeviceRow } from "../db/database.js";
 import { channelStreamId, dmStreamId } from "@deadnet/shared";
@@ -29,6 +30,8 @@ export interface SocketScope {
   limiter: RateLimiter;
   presence: PresenceTracker;
   io: Server;
+  policy?: ReturnType<typeof networkPolicy>;
+  maxConnections?: number;
 }
 
 interface AuthedSocket extends Socket {
@@ -46,7 +49,14 @@ function deviceRoom(deviceId: string): string {
 export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketScope, "io">): Server {
   const io = new Server(httpServer, {
     maxHttpBufferSize: 8 * 1024,
-    cors: { origin: "*" }, // explicit token auth supports selected trusted-LAN instances
+    // Handshake validation also covers WebSockets, which are not protected by CORS.
+    cors: { origin: scope.policy?.corsOrigins ?? false },
+    allowRequest: (req, done) => {
+      const policy = scope.policy;
+      const allowed = io.engine.clientsCount < (scope.maxConnections ?? 100) && (!policy || (policy.originAllowed(req, req.headers.origin) && (!policy.hosted || policy.secure(req)))) &&
+        scope.limiter.check("connect", policy?.clientIp(req) ?? req.socket.remoteAddress ?? "unknown").allowed;
+      done(null, allowed);
+    },
   });
   const full: SocketScope = { ...scope, io };
 
@@ -61,6 +71,9 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
       next(new Error("AUTH_INVALID"));
       return;
     }
+    if (io.engine.clientsCount > (scope.maxConnections ?? 100) || scope.presence.socketIds(device.device_id).length >= 5) {
+      next(new Error("CONNECTION_LIMIT")); return;
+    }
     // Hint only: identity always comes from the verified token record.
     socket.data.device = device;
     next();
@@ -70,6 +83,12 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
     const socket = raw as AuthedSocket;
     const device = socket.data.device;
     const deviceId = device.device_id;
+    socket.use(([event], next) => {
+      if (["message:submit", "sos:submit"].includes(event)) { next(); return; }
+      if (!full.limiter.check("control", deviceId).allowed) { next(new Error("RATE_LIMITED")); return; }
+      next();
+    });
+    socket.on("error", () => socket.emit("ratelimit:rejected", { reason: "control event rate limit reached" }));
 
     /* Join rooms: own device room, SOS stream, memberships, known DMs. */
     socket.join(deviceRoom(deviceId));
@@ -208,8 +227,9 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
           clientTimestamp: data.clientTimestamp,
           recipientIds,
         });
-      } catch {
-        respond(socketError("INTERNAL_ERROR", "persistence failed"));
+      } catch (error) {
+        const capacity = (error as { code?: string }).code === "CAPACITY_REACHED" || (error as { code?: string }).code === "SQLITE_FULL";
+        respond(socketError(capacity ? "CAPACITY_REACHED" : "INTERNAL_ERROR", capacity ? "Demonstration storage limit reached; contact the operator" : "persistence failed"));
         return;
       }
 
@@ -314,8 +334,9 @@ export function createSocketServer(httpServer: HttpServer, scope: Omit<SocketSco
             }),
           },
         });
-      } catch {
-        respond(socketError("INTERNAL_ERROR", "persistence failed"));
+      } catch (error) {
+        const capacity = (error as { code?: string }).code === "CAPACITY_REACHED" || (error as { code?: string }).code === "SQLITE_FULL";
+        respond(socketError(capacity ? "CAPACITY_REACHED" : "INTERNAL_ERROR", capacity ? "Demonstration storage limit reached; contact the operator" : "persistence failed"));
         return;
       }
 

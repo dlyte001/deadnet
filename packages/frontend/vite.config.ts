@@ -10,12 +10,12 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: `http://127.0.0.1:${BACKEND_PORT}`,
-        changeOrigin: true,
+        changeOrigin: false,
       },
       "/socket.io": {
         target: `http://127.0.0.1:${BACKEND_PORT}`,
         ws: true,
-        changeOrigin: true,
+        changeOrigin: false,
       },
     },
   },

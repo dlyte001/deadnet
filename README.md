@@ -1,52 +1,119 @@
-# DEADNET
+# ☢ DEADNET
 
 **When the world goes offline, humanity stays connected.**
 
-DEADNET is an offline-first emergency communication platform for the Kiroween
-2026 hackathon (Frankenstein category). It enables communities to exchange
-messages and emergency alerts over a local network when internet connectivity
-is unavailable.
+An experimental emergency command centre for local-network communication, durable messages and SOS coordination, with an isolated network resilience simulator. Built for **Kiroween 2026 · Frankenstein**.
 
-> **Warning:** DEADNET is an experimental prototype. It is **not** a certified
-> emergency communication system and must not be relied on for life-safety
-> communications.
+> **Prototype, not a certified emergency system.** It does not contact emergency services or guarantee delivery. Public demonstrations accept fictional data only; no confidential or real emergency information.
 
-## Status
+When internet access fails but a local router and server still work, people need a way to exchange short updates. DEADNET keeps communication on that reachable network. Messages composed in an already-open app survive temporary server interruptions in IndexedDB and retry after reconnection. The server remains essential: simulated multi-hop routing is a teaching/demo tool, not a physical mesh transport.
 
-- [x] Phase 1 - Project initialization (scaffold, tooling, scripts)
-- [ ] Phase 2 - Shared core (types, validation, routing, sync logic)
-- [ ] Phase 3 - Backend (Express, Socket.IO, SQLite)
-- [ ] Phase 4 - Frontend (command-centre UI)
-- [ ] Phase 5 - Network intelligence (map, simulator)
-- [ ] Phase 6 - Integration and verification
-- [ ] Phase 7 - Deployment and documentation
+## See the command centre
 
-## Requirements
+![DEADNET emergency operations dashboard](docs/evidence/phase7/overview-1440.png)
 
-- Node.js 22 (see `.nvmrc`)
-- npm 10
+| Live server-mediated connections | Isolated resilience simulation |
+| --- | --- |
+| ![Live network map](docs/evidence/phase7/live-network-map.png) | ![Survival Simulator](docs/evidence/phase7/simulator-1440.png) |
 
-## Local development
+These are automated production-browser screenshots with fictional test data. They are not physical-phone evidence.
+
+## Core features
+
+- Device registration with server-issued tokens; channels and private direct messages.
+- SQLite persistence, ordered per-stream sequences, device receipts and deduplicated rendering.
+- Durable IndexedDB history, outbox, pending acknowledgements and gap recovery.
+- Four SOS levels, global critical alerts and explicit human acknowledgement separate from delivery.
+- Real authenticated presence and a map of client-to-server sessions, including multi-tab presence.
+- Six-node BFS simulator with normal routing, relay failure, partition, restoration and reset; no real messages are sent by it.
+- Responsive dark interface, keyboard controls, reduced-motion support and honest connectivity indicators.
+- Hosted-demo invitations, origin restrictions, bounded resources and an HTTPS proxy boundary.
+
+**Status:** local MVP verified; deployment preparation is available. No public HTTPS deployment or Devpost submission is claimed. Physical LAN messaging has been confirmed by the owner; broader physical SOS/recovery checks remain pending.
+
+## Three-command judge setup
+
+Install Node.js **22** and npm **10** (native SQLite may require Python 3, make and a C++ compiler if no prebuilt binary is available). From a checkout:
 
 ```bash
-npm ci        # reproducible install
-npm run dev:backend   # backend on http://localhost:4000
-npm run dev:frontend  # Vite dev server on http://localhost:5173
+npm ci
+npm run build
+npm start
 ```
 
-- Backend health: `GET http://localhost:4000/api/health`
-- The Vite dev server proxies `/api` and `/socket.io` (WebSocket) to the backend.
+Open **http://127.0.0.1:4000**. Open a second browser profile/incognito session for a second device; two ordinary tabs share one identity. Register fictional callsigns and send a message. Health: `GET /api/health`.
 
-## Scripts
+## Run on a LAN without internet
 
-| Script | Purpose |
-| --- | --- |
-| `npm run build` | Build all packages |
-| `npm test` | Run the test suite (Vitest, single run) |
-| `npm run typecheck` | Type-check all packages |
-| `npm run lint` | ESLint across the monorepo |
-| `npm start` | Run the production backend (serves the built frontend) |
+Install/build before disconnecting WAN. Keep the router's Wi-Fi/local network running:
+
+```bash
+HOST=0.0.0.0 PORT=4000 DB_PATH=./data/deadnet-lan.sqlite DEPLOYMENT_MODE=lan npm start
+```
+
+Find Fedora's Wi-Fi IPv4 address with `ip -4 address`. Open `http://YOUR_LAN_IPV4:4000` on phones on the same Wi-Fi. Permit TCP 4000 in the actual active firewall zone for this trusted test only; do not disable the firewall. Router client isolation must permit communication. Detailed commands and an unchecked broader checklist are in the [Phase 6 report](docs/phase6-completion.md#physical-wi-fi-lan-checklist--messaging-confirmed-broader-checks-pending).
+
+**Owner-performed test, December 3, 2026:** a Fedora laptop and physical smartphone exchanged Coordinator/FieldMedic DMs at `10.40.85.106:4000`, with the phone reporting no internet/browser offline, DEADNET server connected, and `1/1 delivered`. This is the owner's reported screenshot evidence, distinct from automated Chrome tests. [Evidence scope](docs/evidence/phase7/owner-lan-verification.md). Physical SOS, restart and outbox synchronization have not been separately confirmed.
+
+## Hosted demonstration
+
+Use **one long-running Node 22 process with a persistent SQLite volume**, behind HTTPS/WSS. Build with `npm ci && npm run build`; start with `npm start`. Do not deploy as a static-only site, serverless function or multiple SQLite writers.
+
+Hosted mode requires `PUBLIC_ORIGIN=https://YOUR_APPROVED_HOST`, `REGISTRATION_MODE=invite` and a privately generated `REGISTRATION_CODE` of at least 16 characters. Judge invitations are supplied privately, never committed. Set `DB_PATH` inside the mounted persistent volume. Trust only the actual TLS proxy, and allow only exact configured browser origins.
+
+See [deployment instructions](docs/deployment.md) for environment variables, non-root Docker use, the proposed Render configuration, proxy requirements, disk operations, health checks and post-approval verification. **Hosting provider, costs, public repository release and external deployment require owner approval. No live demo URL exists yet.**
+
+## Architecture and stack
+
+```mermaid
+flowchart LR
+  A[React browser A / IndexedDB] <-->|HTTP + Socket.IO| S[One Node.js server<br/>Express + Socket.IO]
+  B[React browser B / IndexedDB] <-->|HTTP + Socket.IO| S
+  S <--> D[(Persistent SQLite / WAL)]
+  A --> G[Local BFS simulator
+No real transport]
+```
+
+React 18 · TypeScript · Vite · Tailwind · Lucide · React Flow · Express · Socket.IO · better-sqlite3 · IndexedDB/idb · Zod · Vitest · fast-check. Pure shared algorithms live in `packages/shared`; browser and backend are separate workspaces. [Architecture, data and contracts](docs/architecture.md) reference the preserved detailed specifications.
+
+## Survival Simulator demo
+
+1. **A · Normal operation:** A → B → D → F, delivered in simulation.
+2. **B · Relay failure:** relay B disabled; alternative A → C → E → F.
+3. **C · Network partition:** B and C disabled; no route, undeliverable.
+4. Restore a node and reset. The real message/SOS history must remain unchanged.
+
+Graph lines in Network Map show server-mediated sessions; dashed simulator links are virtual. These do not model measured radio links or implement peer-to-peer forwarding.
+
+## Tests and development
+
+```bash
+npm run typecheck
+npm run build
+npm test
+npm run lint
+npm audit
+node scripts/verify-phase7-browser.mjs
+node scripts/verify-phase7-hosted.mjs
+python3 scripts/check-release.py
+```
+
+The browser checks require installed Chrome and local listening permissions; they create disposable databases/profiles. Hosted verification uses a local self-signed TLS test proxy, not a public deployment. Test evidence/results: [Phase 6](docs/phase6-completion.md) and [Phase 7 preparation](docs/phase7-preparation.md).
+
+For development, build shared code once with `npm run build`, then run `npm run dev` (or backend/frontend dev scripts) yourself. Vite proxies API and sockets to port 4000; a cross-origin request needs an explicit server `ALLOWED_ORIGINS` entry. The default production app is single origin.
+
+## Kiro and continuation
+
+Kiro produced the requirements, design, task plan, steering, hook configuration, initialization, shared logic/property tests, complete backend and partial frontend. Credits ran out during the frontend work. Codex completed and verified the continuation. [Genuine Kiro usage and commit references](docs/kiro-usage.md), [preserved `.kiro`](.kiro), and [handoff archive](docs/evidence/kiro-phase4-incoming.tar.gz) show this boundary without fabricated sessions or hook executions.
+
+## Limitations and roadmap
+
+No E2EE, verified real-world identities, emergency-service integration or guaranteed delivery. LAN HTTP is unencrypted. Browser “offline” does not prove the local server is unreachable. There is no service worker, so cold offline reload is unsupported; keep the application open during an outage. Public-demo storage is bounded and can reject further writes. It is a demonstration, not confidential communications infrastructure. [Security model and operational limits](docs/security.md).
+
+Future work, **not implemented in this release**: advisory emergency classification, PWA/offline shell, optional local AI and experimental peer-to-peer transport. These are Phase 8 items and must not be inferred from simulator behavior.
+
+Submission drafts and a video script under three minutes are in [docs/submission](docs/submission). No Devpost action has been performed.
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+[MIT](LICENSE) · © 2026 DEADNET contributors.

@@ -28,12 +28,13 @@ export type PageId =
   | "simulator"
   | "settings";
 
-export const PAGES: Array<{ id: PageId; label: string; icon: typeof Activity; phase?: string }> = [
+export const PAGES: Array<{ id: PageId; label: string; icon: typeof Activity; phase?: string; hidden?: boolean }> = [
   { id: "overview", label: "Overview", icon: Activity },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "sos", label: "SOS Centre", icon: HeartPulse },
   { id: "network-map", label: "Network Map", icon: MapIcon },
-  { id: "intelligence", label: "Emergency Intelligence", icon: Brain, phase: "Unavailable" },
+
+  { id: "intelligence", label: "Emergency Intelligence", icon: Brain, phase: "Unavailable", hidden: true },
   { id: "simulator", label: "Survival Simulator", icon: Radiation },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
@@ -48,13 +49,13 @@ export function AppShell({
   children: ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { phase, serverReachable, browserOnline, identity, backendUrl, sosAlerts } = useApp();
+  const { phase, serverReachable, browserOnline, identity, backendUrl, sosAlerts, stats } = useApp();
 
   const serverConnected = phase === "connected" && serverReachable;
 
   const nav = (
     <nav aria-label="Primary" className="flex flex-col gap-1">
-      {PAGES.map((entry) => {
+      {PAGES.filter((entry) => !entry.hidden).map((entry) => {
         const Icon = entry.icon;
         const active = entry.id === page;
         return (
@@ -161,6 +162,7 @@ export function AppShell({
         <Wifi aria-hidden className="hidden" />
 
         <PrototypeLabel />
+        {stats?.deploymentMode === "hosted" && <p role="note" className="border-b border-primary/30 bg-primary/5 px-4 py-2 text-xs text-slate-300">Public demonstration · internet required. Use fictional data only; no confidential or real emergency information. LAN mode is intended for internet-independent communication.</p>}
         {page !== "overview" && sosAlerts.some((a) => !a.humanAcknowledgedByMe && (a.severity === "critical" || a.severity === "life-threatening")) && <div role="alert" className="border border-emergency bg-emergency/10 p-3 text-emergency"><button onClick={() => onNavigate("sos")}>Unacknowledged emergency — open SOS Centre</button></div>}
         <main className="min-w-0 flex-1 overflow-y-auto p-4">{children}</main>
       </div>
